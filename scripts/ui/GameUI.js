@@ -16,11 +16,13 @@ export class GameUI {
       value,
       status,
       message,
-      sensorVoltage,
-      targetVoltage,
-      motorVoltage,
-      motorState,
-      brakeState,
+      motorAVoltage,
+      motorBVoltage,
+      motorBusVoltage,
+      wiperVoltage,
+      sheaveAngle,
+      motorAState,
+      motorBState,
       alignmentState,
       level,
       levelCount,
@@ -31,17 +33,27 @@ export class GameUI {
     this.elements.slider.value = String(value);
     this.elements.slider.style.setProperty("--value-position", `${value}%`);
     this.elements.potentiometerValue.textContent = `${value}%`;
-    this.elements.sensorVoltage.textContent = sensorVoltage.toFixed(2);
-    this.elements.referenceVoltage.textContent = targetVoltage.toFixed(2);
-    this.elements.motorVoltage.textContent = motorVoltage.toFixed(2);
+    this.elements.motorAVoltage.textContent = motorAVoltage.toFixed(2);
+    this.elements.motorBVoltage.textContent = motorBVoltage.toFixed(2);
+    this.elements.motorBusVoltage.textContent = motorBusVoltage.toFixed(1);
+    this.elements.wiperVoltage.textContent = wiperVoltage.toFixed(2);
+    this.elements.sheaveAngle.textContent = sheaveAngle.toFixed(1);
     this.elements.levelNumber.textContent = String(level).padStart(2, "0");
     this.elements.levelCount.textContent = `/ ${String(levelCount).padStart(2, "0")}`;
     this.elements.location.textContent = location;
     this.elements.message.textContent = message;
-    this.elements.motorStatus.dataset.state = motorState;
-    this.elements.motorStatusLabel.textContent = "Isolated";
-    this.elements.brakeStatus.dataset.state = brakeState;
-    this.elements.brakeStatusLabel.textContent = "Engaged";
+    this.elements.motorAStatus.dataset.state = motorAState;
+    this.elements.motorAState.textContent = {
+      low: "Low",
+      high: "High",
+      balanced: "Balanced",
+    }[motorAState];
+    this.elements.motorBStatus.dataset.state = motorBState;
+    this.elements.motorBState.textContent = {
+      low: "Low",
+      high: "High",
+      balanced: "Balanced",
+    }[motorBState];
     this.elements.sensorStatus.dataset.state = alignmentState;
     this.elements.sensorStatusLabel.textContent = {
       fault: "Out of range",
@@ -54,10 +66,10 @@ export class GameUI {
         ? "warning"
         : "fault";
     this.elements.consoleState.textContent = isSolved
-      ? "Signal verified"
+      ? "Split verified"
       : alignmentState === "in-range"
-        ? "Within tolerance"
-        : "Signal fault";
+        ? "In target band"
+        : "Bus imbalance";
     this.elements.slider.disabled = isSolved;
     this.elements.testButton.disabled = isSolved;
   }

@@ -144,7 +144,7 @@
             </div>
             <div class="level-objective">
               <span class="eyebrow">Objective</span>
-              <p>Calibrate the sheave sensor to <strong>60%</strong></p>
+              <p>Balance the motor split at <strong>60 / 40</strong></p>
             </div>
           </section>
 
@@ -172,42 +172,52 @@
                   <span>Reference · 60%</span>
                   <span>100%</span>
                 </div>
+                <div class="sheave-readings" aria-label="Cable sheave sensor readings">
+                  <div>
+                    <span>Sheave rotation</span>
+                    <strong><span id="sheave-angle">67.5</span>°</strong>
+                  </div>
+                  <div>
+                    <span>Wiper signal</span>
+                    <strong><span id="wiper-voltage">1.25</span> V</strong>
+                  </div>
+                </div>
                 <div class="operator-note">
                   <span class="eyebrow">Operator's note</span>
-                  <p id="message" aria-live="polite">The reference card says the resting sheave position is 60%. Set the dial, then run a test.</p>
+                  <p id="message" aria-live="polite">The reference card marks 60%. Move the sheave wiper to split the bus 60 / 40, then test the line.</p>
                 </div>
               </section>
 
               <section class="telemetry-panel" aria-label="Live electrical readings and motor status">
-                <h3 class="telemetry-heading">Live telemetry</h3>
+                <h3 class="telemetry-heading">24 V bus · live split</h3>
                 <div class="voltage-readings">
                   <div class="voltage-card">
-                    <span>Sensor out</span>
-                    <strong><span id="sensor-voltage">1.50</span><small>V</small></strong>
+                    <span>Motor A · uphill</span>
+                    <strong><span id="motor-a-voltage">6.00</span><small>V</small></strong>
                   </div>
                   <div class="voltage-card">
-                    <span>Reference</span>
-                    <strong><span id="reference-voltage">2.90</span><small>V</small></strong>
+                    <span>Motor B · return</span>
+                    <strong><span id="motor-b-voltage">18.00</span><small>V</small></strong>
                   </div>
                   <div class="voltage-card">
-                    <span>Motor bus</span>
-                    <strong><span id="motor-voltage">0.00</span><small>V</small></strong>
+                    <span>Supply</span>
+                    <strong><span id="motor-bus-voltage">24.0</span><small>V</small></strong>
                   </div>
                 </div>
                 <div class="motor-status-list">
-                  <div class="motor-status" id="motor-status" data-state="isolated">
+                  <div class="motor-status" id="motor-a-status" data-state="low">
                     <span class="motor-status__lamp" aria-hidden="true"></span>
-                    <span>Drive motor</span>
-                    <strong id="motor-status-label">Isolated</strong>
+                    <span>Motor A · uphill</span>
+                    <strong id="motor-a-state">Low</strong>
                   </div>
-                  <div class="motor-status" id="brake-status" data-state="engaged">
+                  <div class="motor-status" id="motor-b-status" data-state="high">
                     <span class="motor-status__lamp" aria-hidden="true"></span>
-                    <span>Brake relay</span>
-                    <strong id="brake-status-label">Engaged</strong>
+                    <span>Motor B · return</span>
+                    <strong id="motor-b-state">High</strong>
                   </div>
                   <div class="motor-status" id="sensor-status" data-state="fault">
                     <span class="motor-status__lamp" aria-hidden="true"></span>
-                    <span>Sensor alignment</span>
+                    <span>Sheave sensor</span>
                     <strong id="sensor-status-label">Out of range</strong>
                   </div>
                 </div>
@@ -215,7 +225,7 @@
             </div>
 
             <div class="console-actions">
-              <p class="console-footnote">Drive motor stays isolated; the brake remains engaged during calibration.</p>
+              <p class="console-footnote">The 0–5 V wiper signal controls complementary outputs on the isolated 24 V drive bus.</p>
               <button class="button button--primary" id="test-button" type="button">Run calibration test</button>
             </div>
           </section>

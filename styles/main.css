@@ -719,6 +719,39 @@ h2 {
   color: #cfb78c;
 }
 
+.sheave-readings {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 10px 0;
+  border-top: 1px solid #363b34;
+  border-bottom: 1px solid #363b34;
+}
+
+.sheave-readings div {
+  display: grid;
+  gap: 4px;
+}
+
+.sheave-readings div:last-child {
+  text-align: right;
+}
+
+.sheave-readings span {
+  color: #9c9e92;
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.sheave-readings strong {
+  color: #d7d4c7;
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
 .operator-note {
   margin-top: 17px;
   padding-top: 13px;
@@ -815,12 +848,18 @@ h2 {
   box-shadow: 0 0 7px rgb(166 94 80 / 46%);
 }
 
-.motor-status[data-state="engaged"] .motor-status__lamp,
+.motor-status[data-state="low"] .motor-status__lamp,
+.motor-status[data-state="high"] .motor-status__lamp {
+  background: #c2775d;
+  box-shadow: 0 0 7px rgb(194 119 93 / 48%);
+}
+
 .motor-status[data-state="in-range"] .motor-status__lamp {
   background: #c4a161;
   box-shadow: 0 0 7px rgb(196 161 97 / 48%);
 }
 
+.motor-status[data-state="balanced"] .motor-status__lamp,
 .motor-status[data-state="calibrated"] .motor-status__lamp {
   background: #83a17b;
   box-shadow: 0 0 7px rgb(131 161 123 / 48%);

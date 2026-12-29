@@ -39,31 +39,35 @@ export class Game {
     const difference = Math.abs(this.value - this.puzzle.targetValue);
     if (difference <= this.puzzle.tolerance) {
       this.status = "solved";
-      this.message = "Signal steady. The sheave stops turning. Something knocks once from above the cabin.";
+      this.message = "The 60 / 40 split holds. The sheave stops turning. Something knocks once from above the cabin.";
     } else {
       this.message = this.value < this.puzzle.targetValue
-        ? "Signal below reference. The cable hum deepens as the sheave turns."
-        : "Signal above reference. A second needle moves, though that channel is disconnected.";
+        ? "Motor A is underfed and Motor B is pulling harder. The cable shudders under the uneven split."
+        : "Motor A is drawing too much voltage. Motor B's return channel is fading.";
     }
 
     return this.getState();
   }
 
   getState() {
-    const voltageRange = this.puzzle.voltageMax - this.puzzle.voltageMin;
-    const sensorVoltage = this.puzzle.voltageMin + (this.value / MAX_VALUE) * voltageRange;
-    const targetVoltage = this.puzzle.voltageMin + (this.puzzle.targetValue / MAX_VALUE) * voltageRange;
     const isAligned = Math.abs(this.value - this.puzzle.targetValue) <= this.puzzle.tolerance;
+    const motorAShare = this.value / MAX_VALUE;
+    const motorAVoltage = this.puzzle.busVoltage * motorAShare;
+    const motorBVoltage = this.puzzle.busVoltage - motorAVoltage;
+    const motorAState = isAligned ? "balanced" : this.value < this.puzzle.targetValue ? "low" : "high";
+    const motorBState = isAligned ? "balanced" : this.value < this.puzzle.targetValue ? "high" : "low";
 
     return {
       value: this.value,
       status: this.status,
       message: this.message,
-      sensorVoltage,
-      targetVoltage,
-      motorVoltage: 0,
-      motorState: "isolated",
-      brakeState: "engaged",
+      motorAVoltage,
+      motorBVoltage,
+      motorBusVoltage: this.puzzle.busVoltage,
+      wiperVoltage: this.puzzle.sensorReferenceVoltage * motorAShare,
+      sheaveAngle: this.puzzle.sheaveAngleMax * motorAShare,
+      motorAState,
+      motorBState,
       alignmentState: this.status === "solved" ? "calibrated" : isAligned ? "in-range" : "fault",
       level: this.puzzle.level,
       levelCount: this.puzzle.levelCount,

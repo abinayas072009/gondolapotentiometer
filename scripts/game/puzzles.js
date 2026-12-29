@@ -5,7 +5,8 @@ export const openingPuzzle = Object.freeze({
   initialValue: 25,
   targetValue: 60,
   tolerance: 2,
-  voltageMin: 0.5,
-  voltageMax: 4.5,
-  clue: "The reference card says the resting sheave position is 60%. Set the dial, then run a test.",
+  busVoltage: 24,
+  sensorReferenceVoltage: 5,
+  sheaveAngleMax: 270,
+  clue: "The reference card marks 60%. Move the sheave wiper to split the bus 60 / 40, then test the line.",
 });
