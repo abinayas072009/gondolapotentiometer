@@ -3,6 +3,8 @@ import { levelTwoPuzzle, openingPuzzle } from "./game/puzzles.js";
 import { AmbientAudio } from "./ui/AmbientAudio.js";
 import { GameUI } from "./ui/GameUI.js";
 
+const titleScreen = document.querySelector("#title-screen");
+const gameScreen = document.querySelector("#game-screen");
 const game = new Game(openingPuzzle);
 const ui = new GameUI(
   {
@@ -89,6 +91,13 @@ const ui = new GameUI(
     ringTimerTrack: document.querySelector("#ring-timer-track"),
     ringTimerFill: document.querySelector("#ring-timer-fill"),
     retryLevelTwoButton: document.querySelector("#retry-level-two"),
+    endScreen: document.querySelector("#end-screen"),
+    endScreenEyebrow: document.querySelector("#end-screen-eyebrow"),
+    endScreenTitle: document.querySelector("#end-screen-title"),
+    endScreenMessage: document.querySelector("#end-screen-message"),
+    endScreenRetry: document.querySelector("#end-screen-retry"),
+    endScreenReplay: document.querySelector("#end-screen-replay"),
+    endScreenMenu: document.querySelector("#end-screen-menu"),
     ringProgressLabel: document.querySelector("#ring-progress-label"),
     ringDriveNote: document.querySelector("#ring-drive-note"),
     ringProgress: document.querySelector("#ring-progress"),
@@ -149,11 +158,15 @@ const ui = new GameUI(
     onTest: () => ui.render(game.runTest()),
     onNextLevel: () => ui.render(game.loadPuzzle(levelTwoPuzzle)),
     onRetryLevel: () => ui.render(game.restart()),
+    onReplay: () => ui.render(game.loadPuzzle(openingPuzzle)),
+    onReturnToMenu: () => {
+      gameScreen.hidden = true;
+      titleScreen.hidden = false;
+      document.querySelector("#play-button").focus();
+    },
   },
 );
 
-const titleScreen = document.querySelector("#title-screen");
-const gameScreen = document.querySelector("#game-screen");
 const instructionsDialog = document.querySelector("#instructions-dialog");
 const soundToggle = document.querySelector("#sound-toggle");
 const soundLabel = document.querySelector("#sound-label");

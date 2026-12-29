@@ -490,6 +490,19 @@
           </footer>
         </div>
       </section>
+
+      <dialog class="end-screen" id="end-screen" aria-labelledby="end-screen-title" aria-describedby="end-screen-message">
+        <div class="end-screen__panel">
+          <p class="eyebrow" id="end-screen-eyebrow">Run failed</p>
+          <h2 id="end-screen-title">The line has stopped</h2>
+          <p class="end-screen__message" id="end-screen-message"></p>
+          <div class="end-screen__actions">
+            <button class="button button--primary" id="end-screen-retry" type="button">Retry Level 2</button>
+            <button class="button button--primary" id="end-screen-replay" type="button" hidden>Play from the beginning</button>
+            <button class="button end-screen__menu" id="end-screen-menu" type="button">Main menu</button>
+          </div>
+        </div>
+      </dialog>
     </main>
   </body>
 </html>

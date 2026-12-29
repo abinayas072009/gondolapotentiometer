@@ -21,6 +21,19 @@ export class GameUI {
     this.elements.retryLevelTwoButton.addEventListener("click", () => {
       this.actions.onRetryLevel();
     });
+    this.elements.endScreenRetry.addEventListener("click", () => {
+      this.actions.onRetryLevel();
+    });
+    this.elements.endScreenReplay.addEventListener("click", () => {
+      this.actions.onReplay();
+    });
+    this.elements.endScreenMenu.addEventListener("click", () => {
+      this.elements.endScreen.close();
+      this.actions.onReturnToMenu();
+    });
+    this.elements.endScreen.addEventListener("cancel", (event) => {
+      event.preventDefault();
+    });
     this.motionFrame = null;
     this.lastFrameTime = null;
   }
@@ -73,6 +86,24 @@ export class GameUI {
     const isCalibrationLocked = status !== "active";
     const isSolved = status === "solved";
     const isTerminal = isSolved || status === "failed";
+    const showEndScreen = status === "failed" || (isSolved && ringPuzzleEnabled);
+
+    if (showEndScreen) {
+      const failed = status === "failed";
+      this.elements.endScreen.dataset.outcome = failed ? "failure" : "success";
+      this.elements.endScreenEyebrow.textContent = failed ? "Run failed" : "Both stages complete";
+      this.elements.endScreenTitle.textContent = failed ? "The line has stopped" : "Route restored";
+      this.elements.endScreenMessage.textContent = message;
+      this.elements.endScreenRetry.hidden = !failed;
+      this.elements.endScreenReplay.hidden = failed;
+      if (!this.elements.endScreen.open) {
+        this.elements.endScreen.showModal();
+        (failed ? this.elements.endScreenRetry : this.elements.endScreenReplay).focus();
+      }
+    } else if (this.elements.endScreen.open) {
+      this.elements.endScreen.close();
+      this.elements.slider.focus();
+    }
 
     this.elements.gameScreen.dataset.environment = environment;
     this.elements.scene.dataset.crosswind = String(crosswindEnabled);
