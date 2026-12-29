@@ -1,11 +1,11 @@
 import { Game } from "./game/Game.js";
-import { levelTwoPuzzle, openingPuzzle } from "./game/puzzles.js";
+import { campaignPuzzles } from "./game/puzzles.js";
 import { AmbientAudio } from "./ui/AmbientAudio.js";
 import { GameUI } from "./ui/GameUI.js";
 
 const titleScreen = document.querySelector("#title-screen");
 const gameScreen = document.querySelector("#game-screen");
-const game = new Game(openingPuzzle);
+const game = new Game(campaignPuzzles[0]);
 const ui = new GameUI(
   {
     slider: document.querySelector("#potentiometer-slider"),
@@ -51,8 +51,11 @@ const ui = new GameUI(
     lessonProgressLabel: document.querySelector("#lesson-progress-label"),
     nextLevelButton: document.querySelector("#next-level-button"),
     dualLaneBriefing: document.querySelector("#dual-lane-briefing"),
+    dualLaneEyebrow: document.querySelector("#dual-lane-eyebrow"),
+    dualLaneTitle: document.querySelector("#dual-lane-title"),
     dualLaneInstructions: document.querySelector("#dual-lane-instructions"),
     crosswindState: document.querySelector("#crosswind-state"),
+    crosswindHint: document.querySelector("#crosswind-hint"),
     crosswindStrength: document.querySelector("#crosswind-strength"),
     cableSwayValue: document.querySelector("#cable-sway-value"),
     cableSwayTrack: document.querySelector("#cable-sway-track"),
@@ -106,6 +109,7 @@ const ui = new GameUI(
       {
         card: document.querySelector("#ring-one-card"),
         dial: document.querySelector("#ring-one-dial"),
+        targetMarker: document.querySelector("#ring-one-dial .gear-ring__target"),
         needle: document.querySelector("#ring-one-dial .gear-ring__needle"),
         current: document.querySelector("#ring-one-current"),
         target: document.querySelector("#ring-one-target"),
@@ -114,6 +118,7 @@ const ui = new GameUI(
       {
         card: document.querySelector("#ring-two-card"),
         dial: document.querySelector("#ring-two-dial"),
+        targetMarker: document.querySelector("#ring-two-dial .gear-ring__target"),
         needle: document.querySelector("#ring-two-dial .gear-ring__needle"),
         current: document.querySelector("#ring-two-current"),
         target: document.querySelector("#ring-two-target"),
@@ -122,6 +127,7 @@ const ui = new GameUI(
       {
         card: document.querySelector("#ring-three-card"),
         dial: document.querySelector("#ring-three-dial"),
+        targetMarker: document.querySelector("#ring-three-dial .gear-ring__target"),
         needle: document.querySelector("#ring-three-dial .gear-ring__needle"),
         current: document.querySelector("#ring-three-current"),
         target: document.querySelector("#ring-three-target"),
@@ -156,9 +162,15 @@ const ui = new GameUI(
     onMotorToggle: (motorId, running) => ui.render(game.setMotorRunning(motorId, running)),
     onAdvance: (deltaSeconds) => game.advance(deltaSeconds),
     onTest: () => ui.render(game.runTest()),
-    onNextLevel: () => ui.render(game.loadPuzzle(levelTwoPuzzle)),
+    onNextLevel: (nextLevel) => {
+      const puzzle = campaignPuzzles[nextLevel - 1];
+      if (!puzzle) {
+        throw new RangeError(`Unknown campaign level: ${nextLevel}`);
+      }
+      ui.render(game.loadPuzzle(puzzle));
+    },
     onRetryLevel: () => ui.render(game.restart()),
-    onReplay: () => ui.render(game.loadPuzzle(openingPuzzle)),
+    onReplay: () => ui.render(game.loadPuzzle(campaignPuzzles[0])),
     onReturnToMenu: () => {
       gameScreen.hidden = true;
       titleScreen.hidden = false;
@@ -179,6 +191,7 @@ const gameVolumeValue = document.querySelector("#game-volume-value");
 const ambientAudio = new AmbientAudio();
 
 document.querySelector("#play-button").addEventListener("click", () => {
+  ui.render(game.loadPuzzle(campaignPuzzles[0]));
   titleScreen.hidden = true;
   gameScreen.hidden = false;
 });

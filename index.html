@@ -82,14 +82,14 @@
             <span>03</span>
             <div>
               <h3>Drive the puzzle rings</h3>
-              <p>In Level 2, verify the 65 / 35 split, then start both motors. Their linked gear train turns all three rings at different ratios; line up each pointer with its target.</p>
+              <p>After verifying a level's split, start both motors to drive the linked gear train. Line up all three ring pointers with their target marks.</p>
             </div>
           </li>
           <li>
             <span>04</span>
             <div>
               <h3>Complete the objective</h3>
-              <p>Calibrate the 60 / 40 split in Level 1. In Level 2, hold 65 / 35 (within 2%) against the crosswind and align all three rings before the 9-second timer ends.</p>
+              <p>Clear all four levels. Hold each target balance through the crosswind and align every ring before its timer expires; dangerous collisions or excess cable sway fail the run.</p>
             </div>
           </li>
         </ol>
@@ -221,14 +221,15 @@
             </div>
             <div class="lesson-guide__footer">
               <p class="lesson-guide__progress" id="lesson-progress-label">0 of 3 steps complete</p>
-              <button class="button button--primary" id="next-level-button" type="button" hidden>Continue to Level 2</button>
             </div>
           </section>
+
+          <button class="button button--primary level-continue" id="next-level-button" type="button" hidden>Continue to Level 2</button>
 
           <section class="dual-lane-briefing" id="dual-lane-briefing" aria-labelledby="dual-lane-title" hidden>
             <header class="dual-lane-briefing__heading">
               <div>
-                <p class="eyebrow">Level 2 · Two independent haul lanes</p>
+                <p class="eyebrow" id="dual-lane-eyebrow">Level 2 · Two independent haul lanes</p>
                 <h2 id="dual-lane-title">Hold both targets together</h2>
               </div>
               <span class="dual-lane-briefing__badge">Tight tolerance</span>
@@ -281,7 +282,7 @@
                   </div>
                 </div>
               </div>
-              <p class="crosswind-monitor__hint">Keep the wiper within 2% of the target split. Correct balance damps the sway.</p>
+              <p class="crosswind-monitor__hint" id="crosswind-hint">Keep the wiper within 2% of the target split. Correct balance damps the sway.</p>
             </section>
           </section>
 
@@ -425,7 +426,7 @@
               <span id="ring-timer-fill"></span>
             </div>
             <p class="ring-puzzle__message" id="ring-puzzle-message">Balance and verify the motor split to release the coupled gears.</p>
-            <button class="button button--primary ring-puzzle__retry" id="retry-level-two" type="button" hidden>Restart Level 2</button>
+            <button class="button button--primary ring-puzzle__retry" id="retry-level-two" type="button" hidden>Restart this level</button>
             <div class="ring-grid">
               <article class="ring-card" id="ring-one-card" data-state="locked" aria-labelledby="ring-one-title">
                 <div class="gear-ring" id="ring-one-dial" aria-hidden="true">
@@ -497,7 +498,7 @@
           <h2 id="end-screen-title">The line has stopped</h2>
           <p class="end-screen__message" id="end-screen-message"></p>
           <div class="end-screen__actions">
-            <button class="button button--primary" id="end-screen-retry" type="button">Retry Level 2</button>
+            <button class="button button--primary" id="end-screen-retry" type="button">Retry this level</button>
             <button class="button button--primary" id="end-screen-replay" type="button" hidden>Play from the beginning</button>
             <button class="button end-screen__menu" id="end-screen-menu" type="button">Main menu</button>
           </div>

@@ -283,6 +283,8 @@ export class Game {
       hasAdjusted: this.hasAdjusted,
       ringPuzzleEnabled: this.puzzle.ringPuzzleEnabled,
       dualLaneTargets: this.puzzle.dualLaneTargets || false,
+      dualLaneEyebrow: this.puzzle.dualLaneEyebrow || "",
+      dualLaneTitle: this.puzzle.dualLaneTitle || "",
       timerStarted: this.timerStarted,
       timerRemaining: this.timerRemaining,
       timeLimitSeconds: this.puzzle.timeLimitSeconds || 0,

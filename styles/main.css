@@ -706,6 +706,66 @@ h1 span {
   box-shadow: 0 0 18px rgb(201 142 75 / 36%);
 }
 
+.game-screen[data-environment="fog"] .scene {
+  border-color: #4a5556;
+  background:
+    radial-gradient(ellipse at 38% 30%, rgb(167 183 183 / 20%), transparent 34%),
+    linear-gradient(180deg, #273438 0%, #303b3c 52%, #182122 100%);
+}
+
+.game-screen[data-environment="fog"] .scene__stars,
+.game-screen[data-environment="storm"] .scene__stars {
+  display: none;
+}
+
+.game-screen[data-environment="fog"] .scene__moon {
+  opacity: 0.2;
+  filter: blur(3px);
+}
+
+.game-screen[data-environment="fog"] .scene__mist {
+  opacity: 1;
+  animation-duration: 7s;
+}
+
+.game-screen[data-environment="fog"] .scene__ridge--distant {
+  background: linear-gradient(145deg, #566566, #3c4a4b 62%, #303d3d);
+}
+
+.game-screen[data-environment="storm"] .scene {
+  border-color: #584c53;
+  background:
+    radial-gradient(ellipse at 72% 18%, rgb(174 153 161 / 13%), transparent 28%),
+    linear-gradient(180deg, #252b37 0%, #35353d 48%, #181d24 100%);
+}
+
+.game-screen[data-environment="storm"] .scene__moon {
+  opacity: 0.18;
+  filter: blur(2px);
+}
+
+.game-screen[data-environment="storm"] .scene__ridge--distant {
+  background: linear-gradient(145deg, #51515c, #3b3e49 62%, #2c333b);
+}
+
+.game-screen[data-environment="storm"] .scene__ridge--middle {
+  background: linear-gradient(155deg, #373e49, #242b34 74%);
+}
+
+.game-screen[data-environment="storm"] .scene__ridge--near {
+  background: linear-gradient(160deg, #262d37, #11171d 70%);
+}
+
+.game-screen[data-environment="storm"] .scene__mist {
+  opacity: 0.7;
+  animation-duration: 5s;
+}
+
+.game-screen[data-environment="storm"] .scene__station-light {
+  background: #e58b71;
+  box-shadow: 0 0 14px 5px rgb(229 139 113 / 65%);
+}
+
 .scene__caption {
   position: absolute;
   z-index: 10;
@@ -965,6 +1025,11 @@ h2 {
 
 .lesson-guide__footer .button {
   min-width: 190px;
+}
+
+.level-continue {
+  width: 100%;
+  margin-top: 12px;
 }
 
 .dual-lane-briefing {
