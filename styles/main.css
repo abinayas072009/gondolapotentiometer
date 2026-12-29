@@ -88,8 +88,10 @@ h1 span {
 .scene::before {
   z-index: 8;
   background:
-    linear-gradient(90deg, rgb(7 10 10 / 25%), transparent 28%, transparent 72%, rgb(7 10 10 / 32%)),
-    linear-gradient(0deg, rgb(5 8 7 / 52%), transparent 34%, rgb(5 8 7 / 12%));
+    radial-gradient(ellipse at 84% 78%, rgb(183 135 80 / 12%), transparent 28%),
+    linear-gradient(90deg, rgb(4 7 8 / 48%), transparent 24%, transparent 72%, rgb(4 7 8 / 56%)),
+    radial-gradient(ellipse at 50% 42%, transparent 20%, rgb(4 7 8 / 56%) 100%),
+    linear-gradient(0deg, rgb(3 5 5 / 66%), transparent 42%, rgb(5 8 9 / 28%));
 }
 
 .scene::after {
@@ -102,6 +104,35 @@ h1 span {
   position: absolute;
   inset: 0;
   overflow: hidden;
+}
+
+.scene__sky::before,
+.scene__sky::after {
+  position: absolute;
+  content: "";
+  pointer-events: none;
+}
+
+.scene__sky::before {
+  z-index: 2;
+  inset: -10%;
+  background:
+    radial-gradient(ellipse at 18% 25%, rgb(143 157 153 / 18%), transparent 31%),
+    radial-gradient(ellipse at 61% 32%, rgb(133 146 144 / 15%), transparent 30%),
+    linear-gradient(180deg, rgb(9 14 17 / 44%), transparent 43%, rgb(7 11 12 / 25%));
+  filter: blur(12px);
+  animation: mountain-cloud-drift 34s ease-in-out infinite alternate;
+}
+
+.scene__sky::after {
+  z-index: 2;
+  top: -8%;
+  right: 4%;
+  width: 30%;
+  height: 100%;
+  background: linear-gradient(180deg, rgb(178 183 161 / 13%), transparent 78%);
+  clip-path: polygon(34% 0, 68% 0, 100% 100%, 0 100%);
+  animation: moonbeam-shift 11s ease-in-out infinite alternate;
 }
 
 .scene__stars {
@@ -128,6 +159,7 @@ h1 span {
   background: radial-gradient(circle, #c0bea9 0 2%, #8f9885 8%, rgb(111 124 110 / 35%) 45%, transparent 72%);
   filter: blur(1px);
   opacity: 0.65;
+  box-shadow: 0 0 42px 12px rgb(172 176 151 / 9%);
 }
 
 .scene__ridge {
@@ -142,6 +174,14 @@ h1 span {
   background: linear-gradient(145deg, #48564e, #27342f 62%, #1d2925);
   clip-path: polygon(0 70%, 13% 48%, 24% 58%, 40% 15%, 48% 36%, 63% 7%, 75% 48%, 86% 20%, 100% 52%, 100% 100%, 0 100%);
   opacity: 0.6;
+}
+
+.scene__ridge--distant::before {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(197 207 194 / 19%), transparent 29%);
+  clip-path: polygon(0 70%, 13% 48%, 24% 58%, 40% 15%, 48% 36%, 63% 7%, 75% 48%, 86% 20%, 100% 52%, 100% 100%, 0 100%);
+  content: "";
 }
 
 .scene__ridge--middle {
@@ -167,9 +207,33 @@ h1 span {
   bottom: 23%;
   left: -15%;
   height: 28%;
-  background: linear-gradient(180deg, transparent, rgb(157 170 157 / 12%), transparent);
-  filter: blur(15px);
+  background:
+    radial-gradient(ellipse at 35% 50%, rgb(181 194 184 / 34%), transparent 68%),
+    linear-gradient(180deg, transparent, rgb(176 188 178 / 42%) 48%, transparent);
+  filter: blur(16px);
   animation: scene-mist-drift 16s ease-in-out infinite alternate;
+}
+
+.scene__mist--high {
+  z-index: 3;
+  right: -24%;
+  bottom: 47%;
+  left: -24%;
+  height: 24%;
+  opacity: 0.78;
+  animation-duration: 27s;
+}
+
+.scene__mist--low {
+  z-index: 7;
+  right: -22%;
+  bottom: 5%;
+  left: -22%;
+  height: 31%;
+  opacity: 0.38;
+  filter: blur(24px);
+  animation-duration: 22s;
+  animation-direction: alternate-reverse;
 }
 
 .scene__cable {
@@ -412,8 +476,8 @@ h1 span {
   width: 42px;
   height: 25px;
   border: 1px solid #737968;
-  background: linear-gradient(135deg, rgb(170 145 94 / 40%), rgb(43 53 45 / 70%));
-  box-shadow: inset 0 0 10px rgb(195 153 85 / 13%);
+  background: linear-gradient(135deg, rgb(202 157 91 / 56%), rgb(43 53 45 / 78%));
+  box-shadow: inset 0 0 10px rgb(195 153 85 / 20%), 0 0 15px rgb(193 145 80 / 14%);
 }
 
 .scene__station-door {
@@ -478,58 +542,62 @@ h1 span {
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: #b77853;
-  box-shadow: 0 0 10px 3px rgb(176 101 67 / 45%);
+  background: #c77b56;
+  box-shadow: 0 0 13px 5px rgb(190 101 65 / 52%);
+  animation: station-lamp-pulse 4.8s ease-in-out infinite;
 }
 
 .game-screen[data-environment="calm"] .scene {
-  border-color: #66745f;
+  border-color: #414e4a;
   background:
-    radial-gradient(ellipse at 76% 18%, rgb(255 235 173 / 72%), transparent 17%),
-    linear-gradient(180deg, #a9c8c0 0%, #c8d8c6 48%, #94b09a 100%);
+    radial-gradient(ellipse at 76% 18%, rgb(190 182 151 / 24%), transparent 20%),
+    linear-gradient(180deg, #26343a 0%, #283635 48%, #141c1a 100%);
 }
 
 .game-screen[data-environment="calm"] .scene::before {
   background:
-    linear-gradient(90deg, rgb(29 51 39 / 8%), transparent 30%, transparent 72%, rgb(29 51 39 / 10%)),
-    linear-gradient(0deg, rgb(25 44 31 / 18%), transparent 42%, rgb(255 247 218 / 8%));
+    radial-gradient(ellipse at 84% 78%, rgb(183 135 80 / 14%), transparent 28%),
+    linear-gradient(90deg, rgb(4 7 8 / 38%), transparent 24%, transparent 72%, rgb(4 7 8 / 46%)),
+    radial-gradient(ellipse at 50% 42%, transparent 20%, rgb(4 7 8 / 42%) 100%),
+    linear-gradient(0deg, rgb(3 5 5 / 56%), transparent 42%, rgb(5 8 9 / 20%));
 }
 
 .game-screen[data-environment="calm"] .scene::after {
-  opacity: 0.035;
+  opacity: 0.12;
 }
 
 .game-screen[data-environment="calm"] .scene__stars {
-  display: none;
+  opacity: 0.28;
 }
 
 .game-screen[data-environment="calm"] .scene__moon {
-  top: 9%;
+  top: 8%;
   right: 16%;
-  background: radial-gradient(circle, #fff5d5 0 28%, rgb(255 235 179 / 56%) 48%, transparent 74%);
-  filter: none;
-  opacity: 0.95;
+  background: radial-gradient(circle, #c3c0a9 0 3%, #a4a691 12%, rgb(134 145 128 / 38%) 45%, transparent 74%);
+  filter: blur(1px);
+  opacity: 0.74;
 }
 
 .game-screen[data-environment="calm"] .scene__ridge--distant {
-  background: linear-gradient(145deg, #839b91, #6e8d80 62%, #668575);
-  opacity: 0.62;
+  background: linear-gradient(145deg, #485a53, #2d3d38 62%, #202e2a);
+  opacity: 0.73;
 }
 
 .game-screen[data-environment="calm"] .scene__ridge--middle {
-  background: linear-gradient(155deg, #68866e, #476b57 74%);
-  opacity: 0.78;
+  background: linear-gradient(155deg, #354943, #202f2b 74%);
+  opacity: 0.92;
 }
 
 .game-screen[data-environment="calm"] .scene__ridge--near {
-  background: linear-gradient(160deg, #54745a, #355442 70%);
+  background: linear-gradient(160deg, #273832, #101715 70%);
 }
 
 .game-screen[data-environment="calm"] .scene__mist {
-  background: linear-gradient(180deg, transparent, rgb(242 246 223 / 27%), transparent);
-  filter: blur(20px);
-  opacity: 0.62;
-  animation-duration: 30s;
+  background:
+    radial-gradient(ellipse at 35% 50%, rgb(181 194 184 / 38%), transparent 68%),
+    linear-gradient(180deg, transparent, rgb(176 188 178 / 42%) 48%, transparent);
+  opacity: 0.92;
+  animation-duration: 24s;
 }
 
 .game-screen[data-environment="calm"] .scene__cable {
@@ -591,6 +659,26 @@ h1 span {
 .game-screen[data-environment="overcast"] .scene__station-light {
   background: #d3a66a;
   box-shadow: 0 0 10px 3px rgb(211 166 106 / 50%);
+}
+
+.game-screen[data-environment="overcast"] .scene__mist,
+.game-screen[data-environment="overcast"] .scene__mist--high,
+.game-screen[data-environment="overcast"] .scene__mist--low {
+  background:
+    radial-gradient(ellipse at 35% 50%, rgb(181 194 194 / 42%), transparent 68%),
+    linear-gradient(180deg, transparent, rgb(169 183 183 / 46%) 48%, transparent);
+  opacity: 0.88;
+}
+
+.game-screen[data-environment="overcast"] .scene__station,
+.game-screen[data-environment="overcast"] .scene__tower,
+.game-screen[data-environment="overcast"] .scene__cabin {
+  filter: drop-shadow(4px 8px 8px rgb(0 0 0 / 76%));
+}
+
+.game-screen[data-environment="overcast"] .scene__cabin--middle .scene__cabin-body i {
+  background: linear-gradient(120deg, rgb(190 144 84 / 48%), rgb(32 34 31 / 88%));
+  box-shadow: 0 0 18px rgb(201 142 75 / 36%);
 }
 
 .scene__caption {
@@ -1894,6 +1982,9 @@ h2 {
 
 @media (prefers-reduced-motion: reduce) {
   .scene__mist,
+  .scene__sky::before,
+  .scene__sky::after,
+  .scene__station-light,
   .motor-control-card[data-running="true"] .motor-rotor i,
   .scene[data-motor-a-running="true"] .scene__cable--motor-a,
   .scene[data-motor-b-running="true"] .scene__cable--motor-b,
@@ -2166,6 +2257,37 @@ body {
   backdrop-filter: blur(8px);
 }
 
+.masthead__actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.game-sound-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border: 1px solid rgb(198 193 169 / 18%);
+  background: rgb(10 13 12 / 45%);
+  color: #bfc0b6;
+}
+
+.game-sound-controls .sound-toggle {
+  gap: 6px;
+  font-size: 0.53rem;
+  letter-spacing: 0.04em;
+}
+
+.game-sound-controls .volume-control {
+  gap: 5px;
+  font-size: 0.53rem;
+}
+
+.game-sound-controls .volume-control input {
+  width: 58px;
+}
+
 .sound-toggle {
   display: inline-flex;
   align-items: center;
@@ -2415,6 +2537,23 @@ kbd {
     align-items: flex-start;
   }
 
+  .masthead__actions {
+    align-items: flex-end;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .game-sound-controls {
+    align-items: flex-end;
+    flex-direction: column;
+    gap: 4px;
+    padding: 5px 6px;
+  }
+
+  .game-sound-controls .volume-control input {
+    width: 50px;
+  }
+
   .return-button {
     padding-top: 6px;
     white-space: nowrap;
@@ -2601,6 +2740,58 @@ kbd {
 
   .motor-control-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@keyframes scene-mist-drift {
+  from {
+    transform: translateX(-5%);
+    opacity: 0.58;
+  }
+
+  to {
+    transform: translateX(5%);
+    opacity: 0.92;
+  }
+}
+
+@keyframes mountain-cloud-drift {
+  from {
+    transform: translateX(-2%);
+    opacity: 0.68;
+  }
+
+  to {
+    transform: translateX(2%);
+    opacity: 1;
+  }
+}
+
+@keyframes moonbeam-shift {
+  from {
+    opacity: 0.25;
+  }
+
+  to {
+    opacity: 0.72;
+  }
+}
+
+@keyframes station-lamp-pulse {
+  0%,
+  100% {
+    opacity: 0.62;
+    transform: scale(0.88);
+  }
+
+  48%,
+  55% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+
+  51% {
+    opacity: 0.38;
   }
 }
 

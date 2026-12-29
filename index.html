@@ -43,7 +43,7 @@
           <section class="sound-controls" aria-label="Sound controls">
             <button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="false">
               <span class="sound-toggle__indicator" aria-hidden="true"></span>
-              <span id="sound-label">Ambience off</span>
+              <span id="sound-label">Wind and cable ambience off</span>
             </button>
             <label class="volume-control" for="volume-control">
               <span>Volume</span>
@@ -80,17 +80,32 @@
               <p class="eyebrow" id="stage-eyebrow">High Alpine Tramway · Training run</p>
               <h2 id="stage-title">North ridge calibration</h2>
             </div>
-            <button class="return-button" id="return-button" type="button">← Main menu</button>
+            <div class="masthead__actions">
+              <section class="game-sound-controls" aria-label="In-game sound controls">
+                <button class="sound-toggle" id="game-sound-toggle" type="button" aria-pressed="false">
+                  <span class="sound-toggle__indicator" aria-hidden="true"></span>
+                  <span id="game-sound-label">Wind and cable off</span>
+                </button>
+                <label class="volume-control" for="game-volume-control">
+                  <span>Volume</span>
+                  <input id="game-volume-control" type="range" min="0" max="100" value="35" aria-label="Background sound volume">
+                  <span class="volume-control__value" id="game-volume-value">35</span>
+                </label>
+              </section>
+              <button class="return-button" id="return-button" type="button">← Main menu</button>
+            </div>
           </header>
 
-          <section class="scene" aria-label="Calm morning view across the mountain tramway">
+          <section class="scene" aria-label="Calm moonlit view across the mountain tramway">
             <div class="scene__sky" aria-hidden="true">
               <div class="scene__stars"></div>
               <div class="scene__moon"></div>
               <div class="scene__ridge scene__ridge--distant"></div>
               <div class="scene__ridge scene__ridge--middle"></div>
               <div class="scene__ridge scene__ridge--near"></div>
+              <div class="scene__mist scene__mist--high"></div>
               <div class="scene__mist"></div>
+              <div class="scene__mist scene__mist--low"></div>
               <div class="scene__cable scene__cable--upper scene__cable--motor-a"></div>
               <div class="scene__cable scene__cable--lower scene__cable--motor-b"></div>
               <div class="scene__tower scene__tower--left">

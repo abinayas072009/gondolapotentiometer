@@ -152,8 +152,12 @@ const gameScreen = document.querySelector("#game-screen");
 const instructionsDialog = document.querySelector("#instructions-dialog");
 const soundToggle = document.querySelector("#sound-toggle");
 const soundLabel = document.querySelector("#sound-label");
+const gameSoundToggle = document.querySelector("#game-sound-toggle");
+const gameSoundLabel = document.querySelector("#game-sound-label");
 const volumeControl = document.querySelector("#volume-control");
 const volumeValue = document.querySelector("#volume-value");
+const gameVolumeControl = document.querySelector("#game-volume-control");
+const gameVolumeValue = document.querySelector("#game-volume-value");
 const ambientAudio = new AmbientAudio();
 
 document.querySelector("#play-button").addEventListener("click", () => {
@@ -178,29 +182,63 @@ document.querySelector("#instructions-continue").addEventListener("click", () =>
   instructionsDialog.close();
 });
 
+const soundToggles = [soundToggle, gameSoundToggle];
+const soundLabels = [soundLabel, gameSoundLabel];
+const volumeControls = [volumeControl, gameVolumeControl];
+const volumeValues = [volumeValue, gameVolumeValue];
+
+function updateAudioControls(enabled) {
+  soundToggles.forEach((toggle) => {
+    toggle.setAttribute("aria-pressed", String(enabled));
+  });
+  soundLabels.forEach((label) => {
+    label.textContent = enabled ? "Wind and cable ambience on" : "Wind and cable ambience off";
+  });
+}
+
 if (ambientAudio.supported) {
-  soundToggle.addEventListener("click", async () => {
-    try {
-      const enabled = await ambientAudio.toggle();
-      soundToggle.setAttribute("aria-pressed", String(enabled));
-      soundLabel.textContent = enabled ? "Ambience on" : "Ambience off";
-    } catch (error) {
-      soundLabel.textContent = "Audio unavailable";
-      soundToggle.disabled = true;
-      volumeControl.disabled = true;
-      console.error("Could not change ambient audio state.", error);
-    }
+  soundToggles.forEach((toggle) => {
+    toggle.addEventListener("click", async () => {
+      try {
+        const enabled = await ambientAudio.toggle();
+        updateAudioControls(enabled);
+      } catch (error) {
+        soundLabels.forEach((label) => {
+          label.textContent = "Audio unavailable";
+        });
+        soundToggles.forEach((soundControl) => {
+          soundControl.disabled = true;
+        });
+        volumeControls.forEach((volumeControlElement) => {
+          volumeControlElement.disabled = true;
+        });
+        console.error("Could not change ambient audio state.", error);
+      }
+    });
   });
 
-  volumeControl.addEventListener("input", () => {
-    const value = Number(volumeControl.value);
-    ambientAudio.setVolume(value);
-    volumeValue.textContent = String(value);
+  volumeControls.forEach((control) => {
+    control.addEventListener("input", () => {
+      const value = Number(control.value);
+      ambientAudio.setVolume(value);
+      volumeControls.forEach((volumeControlElement) => {
+        volumeControlElement.value = String(value);
+      });
+      volumeValues.forEach((valueLabel) => {
+        valueLabel.textContent = String(value);
+      });
+    });
   });
 } else {
-  soundLabel.textContent = "Audio unavailable";
-  soundToggle.disabled = true;
-  volumeControl.disabled = true;
+  soundLabels.forEach((label) => {
+    label.textContent = "Audio unavailable";
+  });
+  soundToggles.forEach((toggle) => {
+    toggle.disabled = true;
+  });
+  volumeControls.forEach((control) => {
+    control.disabled = true;
+  });
 }
 
 ui.render(game.getState());
