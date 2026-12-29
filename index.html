@@ -61,16 +61,40 @@
 
       <dialog class="instructions-dialog" id="instructions-dialog" aria-labelledby="instructions-title">
         <button class="dialog-close" id="close-instructions" type="button" aria-label="Close instructions">×</button>
-        <p class="eyebrow">Operator's handbook</p>
-        <h2 id="instructions-title">Before the line moves</h2>
+        <p class="eyebrow">Operator's handbook · Quick guide</p>
+        <h2 id="instructions-title">How to run the line</h2>
         <ol class="instruction-list">
-          <li><span>01</span> Move the wiper to divide the shared 24 V supply between both motors.</li>
-          <li><span>02</span> At 60%, Motor A receives 14.40 V and Motor B receives 9.60 V.</li>
-          <li><span>03</span> Confirm the readings add up to 24 V, then run the calibration test.</li>
-          <li><span>04</span> In Level 2, meet both lane targets and align the coupled gears within the timed window.</li>
+          <li>
+            <span>01</span>
+            <div>
+              <h3>Divide the voltage</h3>
+              <p>Move the potentiometer wiper to share the 24 V supply. Motor A gets the selected percentage; Motor B gets the remainder. At 60 / 40, they receive 14.40 V and 9.60 V.</p>
+            </div>
+          </li>
+          <li>
+            <span>02</span>
+            <div>
+              <h3>Control the motors</h3>
+              <p>Use each motor's Start / Stop button. Its speed follows its live voltage. In Level 1, set the 60 / 40 target and run the calibration test.</p>
+            </div>
+          </li>
+          <li>
+            <span>03</span>
+            <div>
+              <h3>Drive the puzzle rings</h3>
+              <p>In Level 2, verify the 65 / 35 split, then start both motors. Their linked gear train turns all three rings at different ratios; line up each pointer with its target.</p>
+            </div>
+          </li>
+          <li>
+            <span>04</span>
+            <div>
+              <h3>Complete the objective</h3>
+              <p>Calibrate the 60 / 40 split in Level 1. In Level 2, hold 65 / 35 (within 2%) against the crosswind and align all three rings before the 9-second timer ends.</p>
+            </div>
+          </li>
         </ol>
-        <p class="dialog-warning">Take your time. The live readings will change as you move the wiper.</p>
-        <button class="button button--primary dialog-continue" id="instructions-continue" type="button">Understood</button>
+        <p class="dialog-warning">Watch the live voltage readings: every change to one motor's share changes the other's.</p>
+        <button class="button button--primary dialog-continue" id="instructions-continue" type="button">Got it</button>
       </dialog>
 
       <section class="game-screen" id="game-screen" data-environment="calm" hidden aria-labelledby="stage-title">

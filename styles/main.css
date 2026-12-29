@@ -2505,8 +2505,10 @@ body {
 
 .instructions-dialog {
   position: fixed;
-  width: min(calc(100% - 32px), 510px);
+  width: min(calc(100% - 32px), 620px);
   max-width: none;
+  max-height: min(88vh, 760px);
+  overflow-y: auto;
   padding: clamp(26px, 5vw, 42px);
   border: 1px solid #5b5140;
   background:
@@ -2532,7 +2534,7 @@ body {
 }
 
 .instructions-dialog h2 {
-  margin-bottom: 25px;
+  margin-bottom: 22px;
   font-family: Georgia, serif;
   font-size: clamp(1.7rem, 5vw, 2.2rem);
   font-weight: 400;
@@ -2540,7 +2542,7 @@ body {
 
 .instruction-list {
   display: grid;
-  gap: 16px;
+  gap: 10px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -2550,15 +2552,30 @@ body {
   display: grid;
   grid-template-columns: 34px 1fr;
   gap: 10px;
+  padding: 13px 14px;
+  border: 1px solid rgb(185 155 109 / 20%);
+  background: rgb(255 255 255 / 2%);
   color: #c4c5bb;
-  font-size: 0.9rem;
-  line-height: 1.55;
 }
 
 .instruction-list li span {
+  padding-top: 2px;
   color: #b99b6d;
   font-size: 0.72rem;
   letter-spacing: 0.1em;
+}
+
+.instruction-list h3 {
+  margin: 0 0 4px;
+  color: #e6e5dc;
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+.instruction-list p {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
 }
 
 kbd {
@@ -2569,7 +2586,7 @@ kbd {
 }
 
 .dialog-warning {
-  margin: 25px 0;
+  margin: 18px 0;
   color: #bfa475;
   font-family: Georgia, serif;
   font-size: 0.92rem;
