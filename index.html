@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111312">
+    <title>Gondola Potentiometer</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <script type="module" src="scripts/main.js"></script>
+  </head>
+  <body>
+    <main class="game-shell">
+      <header class="masthead">
+        <p class="eyebrow">High Alpine Tramway · Service Log 04</p>
+        <h1>Gondola <span>Potentiometer</span></h1>
+      </header>
+
+      <section class="scene" aria-label="View from the gondola">
+        <div class="mountain mountain--far"></div>
+        <div class="mountain mountain--near"></div>
+        <div class="cable"></div>
+        <div class="gondola" aria-hidden="true">
+          <div class="gondola__window"></div>
+          <div class="gondola__body"></div>
+        </div>
+        <p class="scene__caption">Line 2 · suspended between stations</p>
+      </section>
+
+      <section class="service-panel" aria-labelledby="panel-title">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Maintenance terminal</p>
+            <h2 id="panel-title">Sheave position sensor</h2>
+          </div>
+          <span class="status-light" id="status-light" aria-hidden="true"></span>
+        </div>
+
+        <div class="panel-content">
+          <div class="readout" aria-live="polite">
+            <p class="readout__label">Potentiometer output</p>
+            <div class="readout__value"><span id="signal-value">25</span><span class="readout__unit">%</span></div>
+            <div class="signal-track" role="progressbar" aria-label="Potentiometer output" aria-valuemin="0" aria-valuemax="100" aria-valuenow="25" id="signal-track">
+              <span class="signal-track__fill" id="signal-fill"></span>
+              <span class="signal-track__mark" aria-hidden="true"></span>
+            </div>
+          </div>
+
+          <div class="instructions">
+            <p class="eyebrow">Operator's note</p>
+            <p id="message">The reference card says the resting sheave position is 60%. Set the dial, then run a test.</p>
+          </div>
+        </div>
+
+        <div class="controls" aria-label="Sensor controls">
+          <button class="button button--secondary" id="decrease-button" type="button" aria-label="Decrease sensor output">−</button>
+          <button class="button button--secondary" id="increase-button" type="button" aria-label="Increase sensor output">+</button>
+          <button class="button button--primary" id="test-button" type="button">Run test</button>
+        </div>
+        <p class="panel-footer">Signal is unstable · Check the sheave before restarting the line</p>
+      </section>
+
+      <footer class="footer">
+        <span>Night shift · 02:17 AM</span>
+        <span>Wind warning: severe</span>
+      </footer>
+    </main>
+  </body>
+</html>
