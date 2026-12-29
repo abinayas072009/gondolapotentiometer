@@ -451,80 +451,6 @@ h1 span {
   box-shadow: 0 0 10px 3px rgb(176 101 67 / 45%);
 }
 
-.mountain {
-  position: absolute;
-  right: -5%;
-  bottom: 20%;
-  left: -5%;
-  height: 75%;
-  background: #29312d;
-  clip-path: polygon(0 75%, 18% 24%, 31% 57%, 49% 7%, 70% 59%, 84% 29%, 100% 68%, 100% 100%, 0 100%);
-}
-
-.mountain--far {
-  bottom: 28%;
-  background: #37433c;
-  opacity: 0.58;
-  transform: scale(1.15) translateX(8%);
-}
-
-.mountain--near {
-  background: #1c231f;
-  clip-path: polygon(0 82%, 20% 40%, 39% 76%, 61% 21%, 82% 68%, 100% 42%, 100% 100%, 0 100%);
-}
-
-.cable {
-  position: absolute;
-  top: 34%;
-  left: -2%;
-  width: 104%;
-  height: 1px;
-  background: #b6b5a3;
-  box-shadow: 0 1px 5px rgb(0 0 0 / 80%);
-  transform: rotate(-3deg);
-}
-
-.gondola {
-  position: absolute;
-  top: 30%;
-  left: 56%;
-  width: 34px;
-  height: 49px;
-  transform: rotate(-3deg);
-}
-
-.gondola::before {
-  position: absolute;
-  top: 0;
-  left: 16px;
-  width: 1px;
-  height: 12px;
-  background: #b6b5a3;
-  content: "";
-}
-
-.gondola__body {
-  position: absolute;
-  top: 10px;
-  width: 34px;
-  height: 34px;
-  border: 1px solid #b49b73;
-  border-radius: 7px 7px 4px 4px;
-  background: #333a34;
-  box-shadow: 0 6px 12px rgb(0 0 0 / 30%);
-}
-
-.gondola__window {
-  position: absolute;
-  z-index: 1;
-  top: 16px;
-  left: 6px;
-  width: 22px;
-  height: 12px;
-  border: 1px solid #8e927f;
-  background: #69756e;
-}
-
 .scene__caption {
   position: absolute;
   z-index: 10;
@@ -547,56 +473,11 @@ h1 span {
   box-shadow: 0 0 8px rgb(176 101 67 / 55%);
 }
 
-.service-panel {
-  margin-top: 16px;
-  padding: clamp(18px, 4vw, 28px);
-  border: 1px solid #373b35;
-  background: linear-gradient(145deg, #20231f, #191c19 75%);
-  box-shadow: 0 18px 48px rgb(0 0 0 / 25%);
-}
-
-.panel-heading,
-.panel-content,
-.controls {
-  display: flex;
-}
-
-.panel-heading {
-  align-items: center;
-  justify-content: space-between;
-  padding-bottom: 18px;
-  border-bottom: 1px solid #383c36;
-}
-
 h2 {
   margin-bottom: 0;
   font-family: Georgia, serif;
   font-size: 1.3rem;
   font-weight: 400;
-}
-
-.status-light {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--danger);
-  box-shadow: 0 0 12px rgb(189 102 88 / 55%);
-}
-
-.status-light[data-state="solved"] {
-  background: #83a17b;
-  box-shadow: 0 0 12px rgb(131 161 123 / 55%);
-}
-
-.panel-content {
-  gap: 30px;
-  padding: 24px 0;
-}
-
-.readout,
-.instructions {
-  flex: 1;
-  min-width: 0;
 }
 
 .readout__label {
@@ -605,60 +486,364 @@ h2 {
   font-size: 0.8rem;
 }
 
-.readout__value {
-  margin-bottom: 14px;
-  color: #e6e5dc;
+.level-strip,
+.operator-console {
+  border: 1px solid #373b35;
+  background: linear-gradient(145deg, #20231f, #191c19 75%);
+  box-shadow: 0 18px 48px rgb(0 0 0 / 20%);
+}
+
+.level-strip {
+  display: grid;
+  grid-template-columns: 90px minmax(0, 0.8fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: 20px;
+  margin-top: 12px;
+  padding: 13px 20px;
+}
+
+.level-count {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: start;
+  align-items: baseline;
+  border-right: 1px solid #3c4038;
+}
+
+.level-count .eyebrow {
+  grid-column: 1 / -1;
+  margin-bottom: 2px;
+}
+
+.level-count strong {
+  color: #e8e4d8;
   font-family: Georgia, serif;
-  font-size: 2rem;
+  font-size: 1.5rem;
+  font-weight: 400;
+}
+
+.level-count__total {
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.level-route,
+.level-objective {
+  min-width: 0;
+}
+
+.level-route h3 {
+  margin: 0;
+  color: #e4e2d7;
+  font-family: Georgia, serif;
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.level-objective {
+  padding-left: 20px;
+  border-left: 1px solid #3c4038;
+}
+
+.level-objective .eyebrow {
+  margin-bottom: 3px;
+}
+
+.level-objective p {
+  margin: 0;
+  color: #c5c6bb;
+  font-size: 0.8rem;
+}
+
+.level-objective strong {
+  color: #e4d2ae;
+}
+
+.operator-console {
+  margin-top: 12px;
+  padding: clamp(18px, 3vw, 25px);
+}
+
+.console-heading,
+.console-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.console-heading {
+  padding-bottom: 15px;
+  border-bottom: 1px solid #383c36;
+}
+
+.console-heading .eyebrow {
+  margin-bottom: 5px;
+}
+
+.console-heading h2 {
+  font-size: 1.4rem;
+}
+
+.console-state {
+  padding: 7px 10px;
+  border: 1px solid #784c43;
+  color: #d2917e;
+  font-size: 0.64rem;
+  letter-spacing: 0.11em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.console-state[data-state="warning"] {
+  border-color: #786746;
+  color: #d4b77e;
+}
+
+.console-state[data-state="ready"] {
+  border-color: #53694c;
+  color: #a7c397;
+}
+
+.console-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(270px, 0.9fr);
+  gap: 18px;
+  padding: 18px 0;
+}
+
+.potentiometer-control,
+.telemetry-panel {
+  min-width: 0;
+  padding: 17px;
+  border: 1px solid #343a34;
+  background: rgb(11 14 12 / 55%);
+}
+
+.potentiometer-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.potentiometer-heading .readout__label {
+  margin-bottom: 0;
+}
+
+.potentiometer-value {
+  color: #e4cfaa;
+  font-family: Georgia, serif;
+  font-size: 1.8rem;
   font-variant-numeric: tabular-nums;
 }
 
-.readout__unit {
-  margin-left: 3px;
-  color: var(--muted);
-  font-family: "Segoe UI", sans-serif;
-  font-size: 0.9rem;
-}
-
-.signal-track {
+.potentiometer-slider-wrap {
   position: relative;
-  height: 8px;
-  overflow: hidden;
-  border: 1px solid #4a4d44;
-  background: #111412;
+  margin: 15px 0 7px;
 }
 
-.signal-track__fill {
+.potentiometer-slider {
   display: block;
-  width: 25%;
-  height: 100%;
-  background: var(--accent);
-  transition: width 140ms ease-out;
+  width: 100%;
+  height: 24px;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
 }
 
-.signal-track__mark {
+.potentiometer-slider:focus-visible {
+  outline: 2px solid #e6c28a;
+  outline-offset: 3px;
+}
+
+.potentiometer-slider:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.potentiometer-slider::-webkit-slider-runnable-track {
+  height: 7px;
+  border: 1px solid #4a4d44;
+  background: linear-gradient(90deg, #8e7654, #c0a475 var(--value-position, 25%), #343a34 var(--value-position, 25%));
+}
+
+.potentiometer-slider::-moz-range-track {
+  height: 7px;
+  border: 1px solid #4a4d44;
+  background: linear-gradient(90deg, #8e7654, #c0a475 var(--value-position, 25%), #343a34 var(--value-position, 25%));
+}
+
+.potentiometer-slider::-webkit-slider-thumb {
+  width: 18px;
+  height: 18px;
+  margin-top: -6px;
+  appearance: none;
+  border: 2px solid #e0c89d;
+  border-radius: 50%;
+  background: #705b3d;
+  box-shadow: 0 0 9px rgb(201 164 108 / 45%);
+}
+
+.potentiometer-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 2px solid #e0c89d;
+  border-radius: 50%;
+  background: #705b3d;
+  box-shadow: 0 0 9px rgb(201 164 108 / 45%);
+}
+
+.slider-reference-mark {
   position: absolute;
-  top: -3px;
+  z-index: 1;
+  top: 4px;
   left: 60%;
   width: 2px;
-  height: 14px;
-  background: #e8dfc7;
+  height: 16px;
+  background: #f0e5ce;
+  box-shadow: 0 0 5px rgb(240 229 206 / 65%);
+  pointer-events: none;
 }
 
-.instructions {
-  padding-left: 22px;
-  border-left: 1px solid #383c36;
+.slider-scale {
+  display: flex;
+  justify-content: space-between;
+  color: #8f9388;
+  font-size: 0.62rem;
+  font-variant-numeric: tabular-nums;
 }
 
-.instructions p:last-child {
-  margin-bottom: 0;
+.slider-scale span:nth-child(2) {
+  color: #cfb78c;
+}
+
+.operator-note {
+  margin-top: 17px;
+  padding-top: 13px;
+  border-top: 1px solid #363b34;
+}
+
+.operator-note .eyebrow {
+  margin-bottom: 5px;
+}
+
+.operator-note p {
+  margin: 0;
   color: #c5c6bb;
-  font-size: 0.9rem;
-  line-height: 1.55;
+  font-size: 0.78rem;
+  line-height: 1.5;
 }
 
-.controls {
-  gap: 10px;
+.telemetry-heading {
+  margin: 0 0 11px;
+  color: #9c9e92;
+  font-size: 0.67rem;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.voltage-readings {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.voltage-card {
+  min-width: 0;
+  padding: 9px 7px;
+  border: 1px solid #343a34;
+  background: #181d19;
+}
+
+.voltage-card > span {
+  display: block;
+  overflow: hidden;
+  color: #a0a397;
+  font-size: 0.59rem;
+  letter-spacing: 0.05em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.voltage-card strong {
+  display: block;
+  margin-top: 5px;
+  color: #e4e2d7;
+  font-family: Georgia, serif;
+  font-size: 1.32rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.voltage-card small {
+  margin-left: 3px;
+  color: #9a9d91;
+  font-family: "Segoe UI", sans-serif;
+  font-size: 0.62rem;
+}
+
+.motor-status-list {
+  margin-top: 12px;
+  border-top: 1px solid #373b35;
+}
+
+.motor-status {
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  border-bottom: 1px solid rgb(55 59 53 / 65%);
+  color: #b7b9ae;
+  font-size: 0.68rem;
+}
+
+.motor-status:last-child {
+  border-bottom: 0;
+}
+
+.motor-status__lamp {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #a65e50;
+  box-shadow: 0 0 7px rgb(166 94 80 / 46%);
+}
+
+.motor-status[data-state="engaged"] .motor-status__lamp,
+.motor-status[data-state="in-range"] .motor-status__lamp {
+  background: #c4a161;
+  box-shadow: 0 0 7px rgb(196 161 97 / 48%);
+}
+
+.motor-status[data-state="calibrated"] .motor-status__lamp {
+  background: #83a17b;
+  box-shadow: 0 0 7px rgb(131 161 123 / 48%);
+}
+
+.motor-status strong {
+  color: #d4d4ca;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.console-actions {
+  padding-top: 14px;
+  border-top: 1px solid #383c36;
+}
+
+.console-footnote {
+  margin: 0;
+  color: #92958a;
+  font-size: 0.68rem;
+  line-height: 1.45;
 }
 
 .button {
@@ -687,12 +872,6 @@ h2 {
   opacity: 0.45;
 }
 
-.button--secondary {
-  width: 54px;
-  background: var(--surface-raised);
-  font-size: 1.4rem;
-}
-
 .button--primary {
   flex: 1;
   border-color: #9c8058;
@@ -702,13 +881,6 @@ h2 {
 
 .button--primary:hover:not(:disabled) {
   background: #806a49;
-}
-
-.panel-footer {
-  margin: 14px 0 0;
-  color: var(--muted);
-  font-size: 0.7rem;
-  letter-spacing: 0.04em;
 }
 
 .footer {
@@ -723,21 +895,6 @@ h2 {
 }
 
 @media (max-width: 560px) {
-  body {
-    padding: 22px 14px;
-  }
-
-  .panel-content {
-    flex-direction: column;
-    gap: 20px;
-  }
-
-  .instructions {
-    padding: 16px 0 0;
-    border-top: 1px solid #383c36;
-    border-left: 0;
-  }
-
   .footer {
     flex-direction: column;
     gap: 6px;
@@ -1366,5 +1523,54 @@ kbd {
     bottom: 8px;
     left: 10px;
     font-size: 0.62rem;
+  }
+}
+
+@media (max-width: 680px) {
+  .level-strip {
+    grid-template-columns: 76px minmax(0, 1fr);
+    gap: 12px;
+    padding: 12px 14px;
+  }
+
+  .level-objective {
+    grid-column: 1 / -1;
+    padding: 10px 0 0;
+    border-top: 1px solid #3c4038;
+    border-left: 0;
+  }
+
+  .console-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .console-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .console-actions .button--primary {
+    width: 100%;
+  }
+}
+
+@media (max-width: 390px) {
+  .operator-console {
+    padding: 15px;
+  }
+
+  .potentiometer-control,
+  .telemetry-panel {
+    padding: 13px;
+  }
+
+  .voltage-card {
+    padding-right: 5px;
+    padding-left: 5px;
+  }
+
+  .voltage-card strong {
+    font-size: 1.15rem;
   }
 }

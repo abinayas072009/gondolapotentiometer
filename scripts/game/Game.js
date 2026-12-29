@@ -14,7 +14,20 @@ export class Game {
       return this.getState();
     }
 
-    this.value = Math.min(MAX_VALUE, Math.max(MIN_VALUE, this.value + amount));
+    this.setValue(this.value + amount);
+    return this.getState();
+  }
+
+  setValue(value) {
+    if (this.status !== "active") {
+      return this.getState();
+    }
+
+    if (!Number.isFinite(value)) {
+      throw new TypeError("Potentiometer value must be a finite number.");
+    }
+
+    this.value = Math.min(MAX_VALUE, Math.max(MIN_VALUE, Math.round(value)));
     return this.getState();
   }
 
@@ -37,10 +50,24 @@ export class Game {
   }
 
   getState() {
+    const voltageRange = this.puzzle.voltageMax - this.puzzle.voltageMin;
+    const sensorVoltage = this.puzzle.voltageMin + (this.value / MAX_VALUE) * voltageRange;
+    const targetVoltage = this.puzzle.voltageMin + (this.puzzle.targetValue / MAX_VALUE) * voltageRange;
+    const isAligned = Math.abs(this.value - this.puzzle.targetValue) <= this.puzzle.tolerance;
+
     return {
       value: this.value,
       status: this.status,
       message: this.message,
+      sensorVoltage,
+      targetVoltage,
+      motorVoltage: 0,
+      motorState: "isolated",
+      brakeState: "engaged",
+      alignmentState: this.status === "solved" ? "calibrated" : isAligned ? "in-range" : "fault",
+      level: this.puzzle.level,
+      levelCount: this.puzzle.levelCount,
+      location: this.puzzle.location,
     };
   }
 }

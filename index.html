@@ -132,37 +132,92 @@
             <p class="scene__caption"><span class="scene__beacon" aria-hidden="true"></span>Line 02 · North ridge span</p>
           </section>
 
-          <section class="service-panel" aria-labelledby="panel-title">
-            <div class="panel-heading">
+          <section class="level-strip" aria-label="Current level">
+            <div class="level-count">
+              <span class="eyebrow">Level</span>
+              <strong id="level-number">01</strong>
+              <span class="level-count__total">/ 04</span>
+            </div>
+            <div class="level-route">
+              <span class="eyebrow">Route</span>
+              <h3 id="level-location">North ridge span</h3>
+            </div>
+            <div class="level-objective">
+              <span class="eyebrow">Objective</span>
+              <p>Calibrate the sheave sensor to <strong>60%</strong></p>
+            </div>
+          </section>
+
+          <section class="operator-console" aria-labelledby="panel-title">
+            <div class="console-heading">
               <div>
-                <p class="eyebrow">Maintenance terminal</p>
-                <h2 id="panel-title">Sheave position sensor</h2>
+                <p class="eyebrow">Control console · Circuit 01</p>
+                <h2 id="panel-title">Sheave potentiometer</h2>
               </div>
-              <span class="status-light" id="status-light" aria-hidden="true"></span>
+              <span class="console-state" id="console-state" data-state="fault">Signal fault</span>
             </div>
 
-            <div class="panel-content">
-              <div class="readout" aria-live="polite">
-                <p class="readout__label">Potentiometer output</p>
-                <div class="readout__value"><span id="signal-value">25</span><span class="readout__unit">%</span></div>
-                <div class="signal-track" role="progressbar" aria-label="Potentiometer output" aria-valuemin="0" aria-valuemax="100" aria-valuenow="25" id="signal-track">
-                  <span class="signal-track__fill" id="signal-fill"></span>
-                  <span class="signal-track__mark" aria-hidden="true"></span>
+            <div class="console-grid">
+              <section class="potentiometer-control" aria-labelledby="potentiometer-label">
+                <div class="potentiometer-heading">
+                  <label class="readout__label" id="potentiometer-label" for="potentiometer-slider">Potentiometer position</label>
+                  <output class="potentiometer-value" id="potentiometer-value" for="potentiometer-slider">25%</output>
                 </div>
-              </div>
+                <div class="potentiometer-slider-wrap">
+                  <input class="potentiometer-slider" id="potentiometer-slider" type="range" min="0" max="100" step="1" value="25" aria-describedby="message">
+                  <span class="slider-reference-mark" aria-hidden="true"></span>
+                </div>
+                <div class="slider-scale" aria-hidden="true">
+                  <span>0%</span>
+                  <span>Reference · 60%</span>
+                  <span>100%</span>
+                </div>
+                <div class="operator-note">
+                  <span class="eyebrow">Operator's note</span>
+                  <p id="message" aria-live="polite">The reference card says the resting sheave position is 60%. Set the dial, then run a test.</p>
+                </div>
+              </section>
 
-              <div class="instructions">
-                <p class="eyebrow">Operator's note</p>
-                <p id="message">The reference card says the resting sheave position is 60%. Set the dial, then run a test.</p>
-              </div>
+              <section class="telemetry-panel" aria-label="Live electrical readings and motor status">
+                <h3 class="telemetry-heading">Live telemetry</h3>
+                <div class="voltage-readings">
+                  <div class="voltage-card">
+                    <span>Sensor out</span>
+                    <strong><span id="sensor-voltage">1.50</span><small>V</small></strong>
+                  </div>
+                  <div class="voltage-card">
+                    <span>Reference</span>
+                    <strong><span id="reference-voltage">2.90</span><small>V</small></strong>
+                  </div>
+                  <div class="voltage-card">
+                    <span>Motor bus</span>
+                    <strong><span id="motor-voltage">0.00</span><small>V</small></strong>
+                  </div>
+                </div>
+                <div class="motor-status-list">
+                  <div class="motor-status" id="motor-status" data-state="isolated">
+                    <span class="motor-status__lamp" aria-hidden="true"></span>
+                    <span>Drive motor</span>
+                    <strong id="motor-status-label">Isolated</strong>
+                  </div>
+                  <div class="motor-status" id="brake-status" data-state="engaged">
+                    <span class="motor-status__lamp" aria-hidden="true"></span>
+                    <span>Brake relay</span>
+                    <strong id="brake-status-label">Engaged</strong>
+                  </div>
+                  <div class="motor-status" id="sensor-status" data-state="fault">
+                    <span class="motor-status__lamp" aria-hidden="true"></span>
+                    <span>Sensor alignment</span>
+                    <strong id="sensor-status-label">Out of range</strong>
+                  </div>
+                </div>
+              </section>
             </div>
 
-            <div class="controls" aria-label="Sensor controls">
-              <button class="button button--secondary" id="decrease-button" type="button" aria-label="Decrease sensor output">−</button>
-              <button class="button button--secondary" id="increase-button" type="button" aria-label="Increase sensor output">+</button>
-              <button class="button button--primary" id="test-button" type="button">Run test</button>
+            <div class="console-actions">
+              <p class="console-footnote">Drive motor stays isolated; the brake remains engaged during calibration.</p>
+              <button class="button button--primary" id="test-button" type="button">Run calibration test</button>
             </div>
-            <p class="panel-footer">Signal is unstable · Check the sheave before restarting the line</p>
           </section>
 
           <footer class="footer">
