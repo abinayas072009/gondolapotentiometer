@@ -68,17 +68,387 @@ h1 span {
 
 .scene {
   position: relative;
-  height: clamp(180px, 34vw, 260px);
+  height: clamp(280px, 42vw, 360px);
   overflow: hidden;
   border: 1px solid #343a34;
-  background: linear-gradient(#202b2b 0%, #293330 49%, #171c19 100%);
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 68% 24%, rgb(183 184 156 / 14%), transparent 25%),
+    linear-gradient(180deg, #121b1c 0%, #1b2827 50%, #111715 100%);
+}
+
+.scene::before,
+.scene::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  pointer-events: none;
 }
 
 .scene::before {
+  z-index: 8;
+  background:
+    linear-gradient(90deg, rgb(7 10 10 / 25%), transparent 28%, transparent 72%, rgb(7 10 10 / 32%)),
+    linear-gradient(0deg, rgb(5 8 7 / 52%), transparent 34%, rgb(5 8 7 / 12%));
+}
+
+.scene::after {
+  z-index: 9;
+  opacity: 0.1;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.28'/%3E%3C/svg%3E");
+}
+
+.scene__sky {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgb(9 12 11 / 15%), transparent 45%, rgb(9 12 11 / 25%));
+  overflow: hidden;
+}
+
+.scene__stars {
+  position: absolute;
+  inset: 0 0 25%;
+  opacity: 0.55;
+  background-image:
+    radial-gradient(1px 1px at 9% 22%, #d2d3bb 98%, transparent),
+    radial-gradient(1px 1px at 18% 54%, #c4cbbd 98%, transparent),
+    radial-gradient(1px 1px at 31% 15%, #d5d3c3 98%, transparent),
+    radial-gradient(1px 1px at 43% 41%, #c4cbbd 98%, transparent),
+    radial-gradient(1px 1px at 58% 18%, #d5d3c3 98%, transparent),
+    radial-gradient(1px 1px at 77% 43%, #c4cbbd 98%, transparent),
+    radial-gradient(1px 1px at 88% 16%, #d5d3c3 98%, transparent);
+}
+
+.scene__moon {
+  position: absolute;
+  top: 8%;
+  right: 15%;
+  width: 66px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #c0bea9 0 2%, #8f9885 8%, rgb(111 124 110 / 35%) 45%, transparent 72%);
+  filter: blur(1px);
+  opacity: 0.65;
+}
+
+.scene__ridge {
+  position: absolute;
+  right: -5%;
+  bottom: 7%;
+  left: -5%;
+}
+
+.scene__ridge--distant {
+  height: 83%;
+  background: linear-gradient(145deg, #48564e, #27342f 62%, #1d2925);
+  clip-path: polygon(0 70%, 13% 48%, 24% 58%, 40% 15%, 48% 36%, 63% 7%, 75% 48%, 86% 20%, 100% 52%, 100% 100%, 0 100%);
+  opacity: 0.6;
+}
+
+.scene__ridge--middle {
+  bottom: 1%;
+  height: 69%;
+  background: linear-gradient(155deg, #303e37, #19231f 74%);
+  clip-path: polygon(0 57%, 17% 26%, 27% 49%, 43% 12%, 58% 54%, 72% 21%, 84% 47%, 100% 16%, 100% 100%, 0 100%);
+  opacity: 0.9;
+}
+
+.scene__ridge--near {
+  right: -10%;
+  bottom: -19%;
+  height: 62%;
+  background: linear-gradient(160deg, #1d2822, #0b100e 70%);
+  clip-path: polygon(0 43%, 18% 18%, 31% 53%, 48% 24%, 63% 57%, 79% 13%, 100% 45%, 100% 100%, 0 100%);
+}
+
+.scene__mist {
+  position: absolute;
+  z-index: 3;
+  right: -15%;
+  bottom: 23%;
+  left: -15%;
+  height: 28%;
+  background: linear-gradient(180deg, transparent, rgb(157 170 157 / 12%), transparent);
+  filter: blur(15px);
+  animation: scene-mist-drift 16s ease-in-out infinite alternate;
+}
+
+.scene__cable {
+  position: absolute;
+  z-index: 4;
+  left: -3%;
+  width: 106%;
+  height: 2px;
+  border-top: 1px solid rgb(187 192 177 / 78%);
+  background: rgb(35 42 37 / 75%);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 75%);
+  transform: rotate(-3deg);
+}
+
+.scene__cable--upper {
+  top: 30%;
+}
+
+.scene__cable--lower {
+  top: 38%;
+  height: 1px;
+  opacity: 0.67;
+  transform: rotate(-2.2deg);
+}
+
+.scene__tower {
+  position: absolute;
+  z-index: 5;
+  top: 25%;
+  width: 62px;
+  height: 58%;
+  filter: drop-shadow(2px 3px 3px rgb(0 0 0 / 65%));
+}
+
+.scene__tower--left {
+  left: 28%;
+}
+
+.scene__tower--right {
+  top: 34%;
+  right: 27%;
+  height: 48%;
+  transform: scale(0.82);
+  transform-origin: top center;
+  opacity: 0.84;
+}
+
+.scene__tower-leg {
+  position: absolute;
+  top: 8%;
+  bottom: 0;
+  width: 5px;
+  border: 1px solid #596158;
+  background: linear-gradient(90deg, #222b27, #687064 48%, #202723);
+}
+
+.scene__tower-leg:first-child {
+  left: 17%;
+  transform: rotate(9deg);
+  transform-origin: top center;
+}
+
+.scene__tower-leg:nth-child(2) {
+  right: 17%;
+  transform: rotate(-9deg);
+  transform-origin: top center;
+}
+
+.scene__tower-crossarm {
+  position: absolute;
+  top: 8%;
+  left: -5%;
+  width: 110%;
+  height: 7px;
+  border: 1px solid #60665b;
+  background: linear-gradient(#778073, #323a34 55%, #1a201d);
+}
+
+.scene__sheaves {
+  position: absolute;
+  top: 3%;
+  left: 7%;
+  display: flex;
+  width: 86%;
+  justify-content: space-between;
+}
+
+.scene__sheaves i {
+  width: 9px;
+  aspect-ratio: 1;
+  border: 2px solid #949582;
+  border-radius: 50%;
+  background: #222825;
+  box-shadow: 0 0 5px rgb(0 0 0 / 80%);
+}
+
+.scene__cabin {
+  position: absolute;
+  z-index: 6;
+  top: 27%;
+  width: 39px;
+  height: 78px;
+  transform: rotate(-3deg);
+  filter: drop-shadow(2px 5px 5px rgb(0 0 0 / 60%));
+}
+
+.scene__cabin--far {
+  top: 25%;
+  left: 13%;
+  transform: scale(0.68) rotate(-3deg);
+  opacity: 0.68;
+}
+
+.scene__cabin--middle {
+  left: 49%;
+}
+
+.scene__cabin--near {
+  top: 31%;
+  left: 74%;
+  transform: scale(0.82) rotate(-3deg);
+  opacity: 0.86;
+}
+
+.scene__hanger {
+  position: absolute;
+  top: 0;
+  left: 18px;
+  width: 3px;
+  height: 22px;
+  border-left: 1px solid #a8a994;
+  border-right: 1px solid #444d46;
+  background: #747a6d;
+}
+
+.scene__cabin-body {
+  position: absolute;
+  top: 18px;
+  left: 1px;
+  width: 37px;
+  height: 47px;
+  overflow: hidden;
+  border: 1px solid #8a8b76;
+  border-radius: 8px 8px 4px 4px;
+  background: linear-gradient(110deg, #3e4840, #1b211e 72%);
+}
+
+.scene__cabin-body::before {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  left: 3px;
+  height: 3px;
+  border-radius: 4px;
+  background: #777966;
   content: "";
+}
+
+.scene__cabin-body i {
+  position: absolute;
+  top: 9px;
+  right: 5px;
+  left: 5px;
+  height: 17px;
+  border: 1px solid #737a6e;
+  background: linear-gradient(120deg, rgb(131 148 132 / 50%), rgb(24 34 31 / 80%));
+}
+
+.scene__cabin--middle .scene__cabin-body i {
+  background: linear-gradient(120deg, rgb(137 111 74 / 70%), rgb(51 45 34 / 85%));
+  box-shadow: 0 0 12px rgb(174 128 66 / 35%);
+}
+
+.scene__station {
+  position: absolute;
+  z-index: 7;
+  right: 4%;
+  bottom: 7px;
+  width: 205px;
+  height: 138px;
+  filter: drop-shadow(2px 5px 5px rgb(0 0 0 / 60%));
+}
+
+.scene__station-building {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 168px;
+  height: 88px;
+  border: 1px solid #454d45;
+  background: linear-gradient(100deg, #29332d, #131a17 78%);
+}
+
+.scene__station-roof {
+  position: absolute;
+  right: -3px;
+  bottom: 87px;
+  width: 179px;
+  height: 17px;
+  border: 1px solid #62685a;
+  background: linear-gradient(#646b5b, #30382f);
+  clip-path: polygon(9% 0, 100% 0, 94% 100%, 0 100%);
+}
+
+.scene__station-window {
+  position: absolute;
+  top: 17px;
+  right: 18px;
+  width: 42px;
+  height: 25px;
+  border: 1px solid #737968;
+  background: linear-gradient(135deg, rgb(170 145 94 / 40%), rgb(43 53 45 / 70%));
+  box-shadow: inset 0 0 10px rgb(195 153 85 / 13%);
+}
+
+.scene__station-door {
+  position: absolute;
+  bottom: 0;
+  left: 18px;
+  width: 26px;
+  height: 48px;
+  border: 1px solid #434c43;
+  background: #141a17;
+}
+
+.scene__motor {
+  position: absolute;
+  z-index: 1;
+  bottom: 18px;
+  left: 1px;
+  width: 76px;
+  height: 58px;
+  border: 1px solid #73786a;
+  background: linear-gradient(145deg, #555c4e, #252d28 65%);
+  box-shadow: 0 0 12px rgb(0 0 0 / 80%);
+}
+
+.scene__motor::before {
+  position: absolute;
+  top: -9px;
+  left: 11px;
+  width: 45px;
+  height: 9px;
+  border: 1px solid #777c6b;
+  background: #343c34;
+  content: "";
+}
+
+.scene__motor span {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  width: 39px;
+  aspect-ratio: 1;
+  border: 4px double #a09d82;
+  border-radius: 50%;
+  background: radial-gradient(circle, #1b211e 0 20%, #7c806d 22% 30%, #343c34 32%);
+  box-shadow: 0 0 5px rgb(0 0 0 / 80%);
+}
+
+.scene__motor i {
+  position: absolute;
+  top: 21px;
+  right: 6px;
+  width: 14px;
+  height: 5px;
+  background: #8b6045;
+  box-shadow: 0 0 8px rgb(162 93 58 / 54%);
+}
+
+.scene__station-light {
+  position: absolute;
+  top: 28px;
+  right: 10px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #b77853;
+  box-shadow: 0 0 10px 3px rgb(176 101 67 / 45%);
 }
 
 .mountain {
@@ -157,13 +527,24 @@ h1 span {
 
 .scene__caption {
   position: absolute;
-  bottom: 0;
+  z-index: 10;
+  bottom: 12px;
   left: 16px;
   margin: 0;
   color: #d3d2c8;
   font-size: 0.72rem;
   letter-spacing: 0.06em;
   text-shadow: 0 1px 4px #000;
+}
+
+.scene__beacon {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin: 0 8px 1px 0;
+  border-radius: 50%;
+  background: #b77853;
+  box-shadow: 0 0 8px rgb(176 101 67 / 55%);
 }
 
 .service-panel {
@@ -360,6 +741,12 @@ h2 {
   .footer {
     flex-direction: column;
     gap: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene__mist {
+    animation: none;
   }
 }
 
@@ -917,5 +1304,67 @@ kbd {
 @media (prefers-reduced-motion: reduce) {
   .title-screen__landscape::after {
     animation: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .scene {
+    height: 300px;
+  }
+
+  .scene__station {
+    right: 3%;
+    width: 158px;
+    height: 116px;
+  }
+
+  .scene__station-building {
+    width: 132px;
+    height: 73px;
+  }
+
+  .scene__station-roof {
+    bottom: 72px;
+    width: 141px;
+  }
+
+  .scene__motor {
+    bottom: 13px;
+    width: 61px;
+    height: 47px;
+  }
+
+  .scene__motor span {
+    width: 31px;
+  }
+
+  .scene__motor i {
+    top: 17px;
+    right: 4px;
+    width: 10px;
+  }
+
+  .scene__station-window {
+    top: 13px;
+    right: 12px;
+    width: 34px;
+    height: 20px;
+  }
+
+  .scene__station-door {
+    left: 13px;
+    width: 22px;
+    height: 38px;
+  }
+
+  .scene__station-light {
+    top: 23px;
+    right: 7px;
+  }
+
+  .scene__caption {
+    bottom: 8px;
+    left: 10px;
+    font-size: 0.62rem;
   }
 }
