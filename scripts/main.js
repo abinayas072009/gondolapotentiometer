@@ -23,11 +23,32 @@ const ui = new GameUI(
     sensorStatus: document.querySelector("#sensor-status"),
     sensorStatusLabel: document.querySelector("#sensor-status-label"),
     consoleState: document.querySelector("#console-state"),
+    motors: {
+      A: {
+        card: document.querySelector("#motor-a-control"),
+        status: document.querySelector("#motor-a-run-state"),
+        rpm: document.querySelector("#motor-a-rpm"),
+        command: document.querySelector("#motor-a-command"),
+        speedTrack: document.querySelector("#motor-a-speed-track"),
+        speedFill: document.querySelector("#motor-a-speed-fill"),
+        toggleButton: document.querySelector("#motor-a-toggle"),
+      },
+      B: {
+        card: document.querySelector("#motor-b-control"),
+        status: document.querySelector("#motor-b-run-state"),
+        rpm: document.querySelector("#motor-b-rpm"),
+        command: document.querySelector("#motor-b-command"),
+        speedTrack: document.querySelector("#motor-b-speed-track"),
+        speedFill: document.querySelector("#motor-b-speed-fill"),
+        toggleButton: document.querySelector("#motor-b-toggle"),
+      },
+    },
     testButton: document.querySelector("#test-button"),
     message: document.querySelector("#message"),
   },
   {
     onAdjust: (value) => ui.render(game.setValue(value)),
+    onMotorToggle: (motorId, running) => ui.render(game.setMotorRunning(motorId, running)),
     onTest: () => ui.render(game.runTest()),
   },
 );

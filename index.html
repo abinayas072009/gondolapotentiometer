@@ -204,6 +204,46 @@
                     <strong><span id="motor-bus-voltage">24.0</span><small>V</small></strong>
                   </div>
                 </div>
+                <div class="motor-control-grid" aria-label="Independent motor controls">
+                  <article class="motor-control-card" id="motor-a-control" data-running="false">
+                    <div class="motor-control-card__head">
+                      <span class="motor-rotor" aria-hidden="true"><i></i></span>
+                      <div class="motor-control-card__name">
+                        <h4 id="motor-a-title">Motor A</h4>
+                        <span>Uphill drive</span>
+                      </div>
+                      <span class="motor-control-card__state" id="motor-a-run-state">Stopped</span>
+                    </div>
+                    <div class="motor-control-card__readout">
+                      <strong><span id="motor-a-rpm">0</span><small>rpm</small></strong>
+                      <span>Command <b><span id="motor-a-command">25</span>%</b></span>
+                    </div>
+                    <div class="motor-speed-track" role="progressbar" aria-label="Motor A speed" aria-valuemin="0" aria-valuemax="900" aria-valuenow="0" id="motor-a-speed-track">
+                      <span id="motor-a-speed-fill"></span>
+                    </div>
+                    <button class="motor-toggle" id="motor-a-toggle" type="button" aria-pressed="false">Start motor A</button>
+                  </article>
+
+                  <article class="motor-control-card" id="motor-b-control" data-running="false">
+                    <div class="motor-control-card__head">
+                      <span class="motor-rotor" aria-hidden="true"><i></i></span>
+                      <div class="motor-control-card__name">
+                        <h4 id="motor-b-title">Motor B</h4>
+                        <span>Return drive</span>
+                      </div>
+                      <span class="motor-control-card__state" id="motor-b-run-state">Stopped</span>
+                    </div>
+                    <div class="motor-control-card__readout">
+                      <strong><span id="motor-b-rpm">0</span><small>rpm</small></strong>
+                      <span>Command <b><span id="motor-b-command">75</span>%</b></span>
+                    </div>
+                    <div class="motor-speed-track" role="progressbar" aria-label="Motor B speed" aria-valuemin="0" aria-valuemax="900" aria-valuenow="0" id="motor-b-speed-track">
+                      <span id="motor-b-speed-fill"></span>
+                    </div>
+                    <button class="motor-toggle" id="motor-b-toggle" type="button" aria-pressed="false">Start motor B</button>
+                  </article>
+                </div>
+                <h4 class="motor-status-heading">Split feedback</h4>
                 <div class="motor-status-list">
                   <div class="motor-status" id="motor-a-status" data-state="low">
                     <span class="motor-status__lamp" aria-hidden="true"></span>
@@ -225,7 +265,7 @@
             </div>
 
             <div class="console-actions">
-              <p class="console-footnote">The 0–5 V wiper signal controls complementary outputs on the isolated 24 V drive bus.</p>
+              <p class="console-footnote">Run each motor independently. Its speed follows the live voltage share from the sheave wiper.</p>
               <button class="button button--primary" id="test-button" type="button">Run calibration test</button>
             </div>
           </section>

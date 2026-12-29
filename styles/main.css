@@ -820,8 +820,192 @@ h2 {
   font-size: 0.62rem;
 }
 
+.motor-control-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  margin-top: 8px;
+}
+
+.motor-control-card {
+  min-width: 0;
+  padding: 9px;
+  border: 1px solid #3b4038;
+  background: linear-gradient(145deg, #1d231f, #121714);
+}
+
+.motor-control-card__head {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 7px;
+}
+
+.motor-rotor {
+  position: relative;
+  display: grid;
+  width: 25px;
+  height: 25px;
+  flex: 0 0 25px;
+  place-items: center;
+  border: 1px solid #737667;
+  border-radius: 50%;
+  background: radial-gradient(circle, #384039 0 20%, #171d19 22% 100%);
+}
+
+.motor-rotor::before {
+  position: absolute;
+  inset: 4px;
+  border: 1px dotted #a69a79;
+  border-radius: 50%;
+  content: "";
+}
+
+.motor-rotor i {
+  width: 2px;
+  height: 15px;
+  background: #c1ae82;
+}
+
+.motor-control-card[data-running="true"] .motor-rotor i {
+  animation: motor-spin var(--spin-duration, 2.4s) linear infinite;
+}
+
+.motor-control-card__name {
+  min-width: 0;
+}
+
+.motor-control-card__name h4 {
+  margin: 0;
+  color: #deddd1;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.motor-control-card__name span {
+  display: block;
+  margin-top: 2px;
+  color: #91958a;
+  font-size: 0.56rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.motor-control-card__state {
+  margin-left: auto;
+  color: #a3a599;
+  font-size: 0.56rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.motor-control-card__state[data-state="running"] {
+  color: #a6c590;
+}
+
+.motor-control-card__state[data-state="no-power"] {
+  color: #cf9875;
+}
+
+.motor-control-card__readout {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px;
+  margin: 9px 0 5px;
+}
+
+.motor-control-card__readout > strong {
+  color: #e2d5b9;
+  font-family: Georgia, serif;
+  font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+}
+
+.motor-control-card__readout small {
+  margin-left: 3px;
+  color: #999c91;
+  font-family: "Segoe UI", sans-serif;
+  font-size: 0.56rem;
+}
+
+.motor-control-card__readout > span {
+  color: #92958a;
+  font-size: 0.54rem;
+  text-transform: uppercase;
+}
+
+.motor-control-card__readout b {
+  color: #c6b28c;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+.motor-speed-track {
+  height: 4px;
+  overflow: hidden;
+  border: 1px solid #43483f;
+  background: #0a0d0b;
+}
+
+.motor-speed-track span {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: #b69a69;
+  transition: width 180ms ease-out;
+}
+
+.motor-control-card[data-running="true"] .motor-speed-track span {
+  background: #88a67c;
+}
+
+.motor-toggle {
+  width: 100%;
+  min-height: 29px;
+  margin-top: 8px;
+  border: 1px solid #52574b;
+  background: #252b25;
+  color: #d7d6ca;
+  cursor: pointer;
+  font-size: 0.59rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.motor-toggle:hover:not(:disabled) {
+  border-color: #b69a69;
+  background: #30362e;
+}
+
+.motor-toggle[aria-pressed="true"] {
+  border-color: #76594b;
+  background: #382a25;
+  color: #e0b09a;
+}
+
+.motor-toggle:focus-visible {
+  outline: 2px solid #e6c28a;
+  outline-offset: 2px;
+}
+
+.motor-toggle:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.motor-status-heading {
+  margin: 12px 0 0;
+  color: #8f9388;
+  font-size: 0.58rem;
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
 .motor-status-list {
-  margin-top: 12px;
+  margin-top: 7px;
   border-top: 1px solid #373b35;
 }
 
@@ -941,7 +1125,8 @@ h2 {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .scene__mist {
+  .scene__mist,
+  .motor-control-card[data-running="true"] .motor-rotor i {
     animation: none;
   }
 }
@@ -1611,5 +1796,15 @@ kbd {
 
   .voltage-card strong {
     font-size: 1.15rem;
+  }
+
+  .motor-control-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@keyframes motor-spin {
+  to {
+    transform: rotate(360deg);
   }
 }

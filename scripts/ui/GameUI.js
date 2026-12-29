@@ -6,6 +6,12 @@ export class GameUI {
     this.elements.slider.addEventListener("input", () => {
       this.actions.onAdjust(Number(this.elements.slider.value));
     });
+    for (const [motorId, motorElements] of Object.entries(this.elements.motors)) {
+      motorElements.toggleButton.addEventListener("click", () => {
+        const enabled = motorElements.toggleButton.getAttribute("aria-pressed") === "true";
+        this.actions.onMotorToggle(motorId, !enabled);
+      });
+    }
     this.elements.testButton.addEventListener("click", () => {
       this.actions.onTest();
     });
@@ -23,6 +29,7 @@ export class GameUI {
       sheaveAngle,
       motorAState,
       motorBState,
+      motors,
       alignmentState,
       level,
       levelCount,
@@ -42,6 +49,8 @@ export class GameUI {
     this.elements.levelCount.textContent = `/ ${String(levelCount).padStart(2, "0")}`;
     this.elements.location.textContent = location;
     this.elements.message.textContent = message;
+    this.renderMotor(this.elements.motors.A, motors.A, "A");
+    this.renderMotor(this.elements.motors.B, motors.B, "B");
     this.elements.motorAStatus.dataset.state = motorAState;
     this.elements.motorAState.textContent = {
       low: "Low",
@@ -72,5 +81,28 @@ export class GameUI {
         : "Bus imbalance";
     this.elements.slider.disabled = isSolved;
     this.elements.testButton.disabled = isSolved;
+  }
+
+  renderMotor(elements, motor, motorId) {
+    const statusLabels = {
+      running: "Running",
+      stopped: "Stopped",
+      "no-power": "No power",
+    };
+    const spinDuration = motor.running
+      ? `${(2.4 - (motor.speedPercent / 100) * 1.95).toFixed(2)}s`
+      : "2.4s";
+
+    elements.card.dataset.running = String(motor.running);
+    elements.card.style.setProperty("--spin-duration", spinDuration);
+    elements.status.dataset.state = motor.status;
+    elements.status.textContent = statusLabels[motor.status];
+    elements.rpm.textContent = String(motor.rpm);
+    elements.command.textContent = String(Math.round(motor.commandPercent));
+    elements.speedFill.style.width = `${motor.speedPercent}%`;
+    elements.speedTrack.setAttribute("aria-valuenow", String(motor.rpm));
+    elements.toggleButton.setAttribute("aria-pressed", String(motor.enabled));
+    elements.toggleButton.disabled = !motor.enabled && motor.voltage <= 0;
+    elements.toggleButton.textContent = motor.enabled ? `Stop motor ${motorId}` : `Start motor ${motorId}`;
   }
 }
