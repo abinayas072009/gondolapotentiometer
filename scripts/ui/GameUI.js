@@ -63,12 +63,19 @@ export class GameUI {
       targetMotorBVoltage,
       rings,
       alignedRingCount,
+      crosswindEnabled,
+      crosswindStrength,
+      cableSway,
+      balanceTolerancePercent,
     } = state;
     const isCalibrationLocked = status !== "active";
     const isSolved = status === "solved";
     const isTerminal = isSolved || status === "failed";
 
     this.elements.gameScreen.dataset.environment = environment;
+    this.elements.scene.dataset.crosswind = String(crosswindEnabled);
+    this.elements.scene.style.setProperty("--crosswind-sway", `${0.25 + (crosswindStrength * 1.25) + (cableSway / 100) * 4}deg`);
+    this.elements.scene.style.setProperty("--crosswind-period", `${(3.8 - crosswindStrength * 1.4).toFixed(2)}s`);
     this.elements.gameScreen.setAttribute("aria-label", `Level ${level}: ${title}`);
     this.elements.stageEyebrow.textContent = eyebrow;
     this.elements.stageTitle.textContent = title;
@@ -82,7 +89,7 @@ export class GameUI {
         ? "Level 2 complete. Both voltage lanes and all coupled gear targets were verified."
         : "Level 1 complete. The 24 V supply is balanced and verified."
       : status === "failed"
-        ? "The timing window closed. Restart Level 2 to try the coupled gear run again."
+        ? message
         : consoleFootnote;
     this.elements.slider.value = String(value);
     this.elements.slider.style.setProperty("--value-position", `${value}%`);
@@ -130,11 +137,11 @@ export class GameUI {
           ? "Targets aligned"
           : "Calibration complete"
         : status === "failed"
-          ? "Timed run failed"
-        : alignmentState === "in-range"
-          ? "In target band"
-          : "Bus imbalance";
-    this.elements.slider.disabled = isCalibrationLocked;
+          ? "Run failed"
+          : alignmentState === "in-range"
+            ? "In target band"
+            : "Bus imbalance";
+    this.elements.slider.disabled = isCalibrationLocked && status !== "rings";
     this.elements.testButton.disabled = isCalibrationLocked;
     this.elements.testButton.textContent = isSolved
       ? ringPuzzleEnabled ? "Level complete" : "Lesson complete"
@@ -147,10 +154,10 @@ export class GameUI {
       ? objective
       : status === "rings"
         ? timerStarted
-          ? "Keep both lanes driving · align the rings"
+          ? "Keep both lanes driving · balance the wiper against crosswind"
           : "Targets locked · start both motors together"
         : status === "failed"
-          ? "Timed run failed · restart Level 2"
+          ? "Run failed · restart Level 2"
           : ringPuzzleEnabled
             ? "All coupled ring targets aligned"
             : "Voltage balanced · Level 1 complete";
@@ -170,6 +177,9 @@ export class GameUI {
     this.elements.nextLevelButton.hidden = level !== 1 || !isSolved;
     this.elements.dualLaneBriefing.hidden = !dualLaneTargets;
     if (dualLaneTargets) {
+      this.renderCrosswind(crosswindStrength, cableSway, balanceTolerancePercent, status);
+    }
+    if (dualLaneTargets) {
       this.renderLaneTargets({
         status,
         value,
@@ -178,12 +188,12 @@ export class GameUI {
         motorBVoltage,
         targetMotorAVoltage,
         targetMotorBVoltage,
-        objective,
+        balanceTolerancePercent,
       });
     }
     this.elements.ringPuzzle.hidden = !ringPuzzleEnabled;
     if (ringPuzzleEnabled) {
-      this.renderRingPuzzle(status, rings, alignedRingCount, timerStarted, timerRemaining, timeLimitSeconds);
+      this.renderRingPuzzle(status, rings, alignedRingCount, timerStarted, timerRemaining, timeLimitSeconds, message, cableSway);
     }
     this.syncMotionLoop(state);
   }
@@ -231,8 +241,47 @@ export class GameUI {
     }
   }
 
-  renderLaneTargets({ status, value, targetValue, motorAVoltage, motorBVoltage, targetMotorAVoltage, targetMotorBVoltage, objective }) {
-    this.elements.dualLaneInstructions.textContent = objective;
+  renderCrosswind(crosswindStrength, cableSway, balanceTolerancePercent, status) {
+    const swayPercent = Math.round(cableSway);
+    const windFailure = status === "failed" && cableSway >= 100;
+    const condition = status === "failed"
+      ? windFailure
+        ? "Line unstable"
+        : "Timed run expired"
+      : status === "solved"
+        ? "Line steady"
+        : cableSway >= 70
+          ? "Danger · correct balance"
+          : cableSway >= 30
+            ? "Sway rising"
+            : status === "rings"
+              ? "Line steady"
+              : "Gust alert · run pending";
+
+    this.elements.crosswindState.dataset.state = (cableSway >= 70 && status === "rings") || windFailure
+      ? "danger"
+      : cableSway >= 30 && status === "rings"
+        ? "warning"
+        : "steady";
+    this.elements.crosswindState.textContent = condition;
+    this.elements.crosswindStrength.textContent = `${Math.round(crosswindStrength * 100)}%`;
+    this.elements.cableSwayValue.textContent = `${swayPercent}%`;
+    this.elements.cableSwayTrack.setAttribute("aria-valuenow", String(swayPercent));
+    this.elements.cableSwayTrack.setAttribute("aria-valuetext", condition);
+    this.elements.cableSwayTrack.dataset.state = this.elements.crosswindState.dataset.state;
+    this.elements.cableSwayFill.style.width = `${swayPercent}%`;
+    this.elements.dualLaneInstructions.textContent = status === "rings"
+      ? `Crosswind gusts are pulling the cables. Keep the wiper within ${balanceTolerancePercent}% of target while you align all three gears.`
+      : status === "solved"
+        ? "Balance held through the crosswind and all three coupled gears are aligned."
+        : status === "failed"
+          ? cableSway >= 100
+            ? "Cable sway exceeded its safe limit. Restart the level and maintain the target motor balance during the run."
+            : "Time expired before the gears aligned. Restart the level and maintain the target motor balance."
+          : "One wiper controls both lanes. Set the paired 65 / 35 targets, verify them, then hold the balance through the 9-second crosswind gear run.";
+  }
+
+  renderLaneTargets({ status, value, targetValue, motorAVoltage, motorBVoltage, targetMotorAVoltage, targetMotorBVoltage, balanceTolerancePercent }) {
     const targets = {
       A: { share: targetValue, targetVoltage: targetMotorAVoltage, voltage: motorAVoltage },
       B: { share: 100 - targetValue, targetVoltage: targetMotorBVoltage, voltage: motorBVoltage },
@@ -240,17 +289,28 @@ export class GameUI {
 
     for (const [motorId, lane] of Object.entries(targets)) {
       const elements = this.elements.laneTargets[motorId];
-      const targetReached = value === targetValue;
-      const state = status !== "active" ? "verified" : targetReached ? "ready" : "waiting";
+      const difference = Math.abs(value - targetValue);
+      const targetReached = difference === 0;
+      const state = status === "solved" || (status === "rings" && targetReached)
+        ? "verified"
+        : status === "rings" && difference <= balanceTolerancePercent
+          ? "ready"
+          : status === "active" && targetReached
+            ? "ready"
+            : "waiting";
       elements.card.dataset.state = state;
       elements.share.textContent = `${lane.share}%`;
       elements.target.textContent = `${lane.targetVoltage.toFixed(2)} V`;
       elements.live.textContent = `${lane.voltage.toFixed(2)} V`;
       elements.status.textContent = state === "verified"
-        ? "Target verified"
+        ? status === "solved" ? "Challenge complete" : "Exact target held"
         : state === "ready"
-          ? "Target matched"
-          : "Adjust both targets";
+          ? status === "rings" ? "Balance holding" : "Target matched"
+          : status === "rings"
+            ? "Correct wiper balance"
+            : status === "failed"
+              ? "Run failed"
+              : "Adjust both targets";
     }
   }
 
@@ -279,7 +339,7 @@ export class GameUI {
     elements.toggleButton.textContent = motor.enabled ? `Stop motor ${motorId}` : `Start motor ${motorId}`;
   }
 
-  renderRingPuzzle(status, rings, alignedRingCount, timerStarted, timerRemaining, timeLimitSeconds) {
+  renderRingPuzzle(status, rings, alignedRingCount, timerStarted, timerRemaining, timeLimitSeconds, message, cableSway) {
     const state = status === "active"
       ? "locked"
       : status === "failed"
@@ -304,7 +364,7 @@ export class GameUI {
       waiting: "Waiting for both lanes",
       active: "Gears turning",
       solved: "All targets aligned",
-      failed: "Time expired",
+      failed: cableSway >= 100 ? "Sway critical" : "Time expired",
     }[state];
     this.elements.ringPuzzleMessage.textContent = {
       locked: "Balance and verify the motor split to release the coupled gears.",
@@ -313,7 +373,7 @@ export class GameUI {
         ? "Keep both motors running. The linked lane drives turn all three gears together; align every target before the clock runs out."
         : "Start a motor to turn the train. Motor B reverses it; stop when all target ticks line up.",
       solved: "All ring targets aligned. The motor controls have shut down.",
-      failed: "The timing window closed. Restart Level 2 and try the paired drive again.",
+      failed: message,
     }[state];
     this.elements.ringTimer.hidden = timeLimitSeconds <= 0;
     this.elements.ringTimerTrack.hidden = timeLimitSeconds <= 0;

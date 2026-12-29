@@ -50,6 +50,11 @@ const ui = new GameUI(
     nextLevelButton: document.querySelector("#next-level-button"),
     dualLaneBriefing: document.querySelector("#dual-lane-briefing"),
     dualLaneInstructions: document.querySelector("#dual-lane-instructions"),
+    crosswindState: document.querySelector("#crosswind-state"),
+    crosswindStrength: document.querySelector("#crosswind-strength"),
+    cableSwayValue: document.querySelector("#cable-sway-value"),
+    cableSwayTrack: document.querySelector("#cable-sway-track"),
+    cableSwayFill: document.querySelector("#cable-sway-fill"),
     laneTargets: {
       A: {
         card: document.querySelector("#lane-a-card"),

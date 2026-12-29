@@ -252,18 +252,24 @@ h1 span {
   );
   background-size: 52px 2px;
   box-shadow: 0 2px 6px rgb(0 0 0 / 75%);
-  transform: rotate(-3deg);
+  --cable-angle: -3deg;
+  transform: rotate(calc(var(--cable-angle) - var(--crosswind-sway, 0deg)));
 }
 
 .scene__cable--upper {
+  --cable-angle: -3deg;
   top: 30%;
 }
 
 .scene__cable--lower {
+  --cable-angle: -2.2deg;
   top: 38%;
   height: 1px;
   opacity: 0.67;
-  transform: rotate(-2.2deg);
+}
+
+.scene[data-crosswind="true"] .scene__cable {
+  animation: cable-crosswind var(--crosswind-period, 3s) ease-in-out infinite alternate;
 }
 
 .scene[data-motor-a-running="true"] .scene__cable--motor-a {
@@ -272,6 +278,23 @@ h1 span {
 
 .scene[data-motor-b-running="true"] .scene__cable--motor-b {
   animation: cable-haul-reverse var(--motor-b-duration, 10s) linear infinite;
+}
+
+.scene[data-crosswind="true"][data-motor-a-running="true"] .scene__cable--motor-a {
+  animation:
+    cable-haul var(--motor-a-duration, 10s) linear infinite,
+    cable-crosswind var(--crosswind-period, 3s) ease-in-out infinite alternate;
+}
+
+.scene[data-crosswind="true"][data-motor-b-running="true"] .scene__cable--motor-b {
+  animation:
+    cable-haul-reverse var(--motor-b-duration, 10s) linear infinite,
+    cable-crosswind var(--crosswind-period, 3s) ease-in-out infinite alternate;
+}
+
+.scene[data-crosswind="true"] .scene__cabin-body {
+  transform-origin: 50% -18px;
+  animation: cabin-crosswind var(--crosswind-period, 3s) ease-in-out infinite alternate;
 }
 
 .scene[data-motor-a-running="true"] .scene__cabin--motor-a {
@@ -1068,6 +1091,106 @@ h2 {
 
 .lane-target-card[data-state="verified"] .lane-target-card__state {
   color: #a8c397;
+}
+
+.crosswind-monitor {
+  margin-top: 12px;
+  padding: 14px;
+  border: 1px solid #49545a;
+  background: linear-gradient(110deg, rgb(91 112 121 / 12%), rgb(11 15 18 / 48%));
+}
+
+.crosswind-monitor__heading,
+.crosswind-monitor__meter-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.crosswind-monitor__heading .eyebrow {
+  margin-bottom: 4px;
+  color: #9eb4bd;
+}
+
+.crosswind-monitor__heading h3 {
+  margin: 0;
+  color: #d7e0e1;
+  font-family: Georgia, serif;
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.crosswind-monitor__state {
+  color: #a8c397;
+  font-size: 0.63rem;
+  letter-spacing: 0.07em;
+  text-align: right;
+  text-transform: uppercase;
+}
+
+.crosswind-monitor__state[data-state="warning"] {
+  color: #dfc17f;
+}
+
+.crosswind-monitor__state[data-state="danger"] {
+  color: #e58b79;
+}
+
+.crosswind-monitor__readings {
+  display: grid;
+  grid-template-columns: minmax(70px, 0.4fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.crosswind-monitor__readings p,
+.crosswind-monitor__meter-label {
+  margin: 0;
+  color: #aab8bc;
+  font-size: 0.68rem;
+}
+
+.crosswind-monitor__readings strong {
+  color: #e3e7e2;
+  font-variant-numeric: tabular-nums;
+}
+
+.crosswind-monitor__meter-label {
+  margin-bottom: 6px;
+}
+
+.crosswind-monitor__track {
+  height: 7px;
+  overflow: hidden;
+  border: 1px solid #485257;
+  background: #101518;
+}
+
+.crosswind-monitor__track span {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: linear-gradient(90deg, #718b79, #d0ad6e 68%, #c8695d);
+  transition: width 120ms linear;
+}
+
+.crosswind-monitor__track[data-state="danger"] span {
+  background: #d46d5f;
+}
+
+.crosswind-monitor__hint {
+  margin: 10px 0 0;
+  color: #8e9da1;
+  font-size: 0.65rem;
+  line-height: 1.45;
+}
+
+@media (max-width: 560px) {
+  .crosswind-monitor__readings {
+    grid-template-columns: 1fr;
+  }
 }
 
 .operator-console {
@@ -1991,7 +2114,11 @@ h2 {
   .scene[data-motor-a-running="true"] .scene__cabin--motor-a,
   .scene[data-motor-b-running="true"] .scene__cabin--motor-b,
   .scene[data-motor-a-running="true"] .scene__motor span,
-  .scene[data-motor-b-running="true"] .scene__motor span {
+  .scene[data-motor-b-running="true"] .scene__motor span,
+  .scene[data-crosswind="true"] .scene__cable,
+  .scene[data-crosswind="true"] .scene__cabin-body,
+  .scene[data-crosswind="true"][data-motor-a-running="true"] .scene__cable--motor-a,
+  .scene[data-crosswind="true"][data-motor-b-running="true"] .scene__cable--motor-b {
     animation: none;
   }
 }
@@ -2816,6 +2943,26 @@ kbd {
 @keyframes cable-haul-reverse {
   to {
     background-position-x: -52px;
+  }
+}
+
+@keyframes cable-crosswind {
+  from {
+    transform: rotate(calc(var(--cable-angle) - var(--crosswind-sway, 1deg)));
+  }
+
+  to {
+    transform: rotate(calc(var(--cable-angle) + var(--crosswind-sway, 1deg)));
+  }
+}
+
+@keyframes cabin-crosswind {
+  from {
+    transform: rotate(calc(0deg - var(--crosswind-sway, 1deg)));
+  }
+
+  to {
+    transform: rotate(var(--crosswind-sway, 1deg));
   }
 }
 

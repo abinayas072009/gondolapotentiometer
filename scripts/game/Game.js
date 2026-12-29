@@ -40,6 +40,9 @@ export class Game {
     this.gearAngle = 0;
     this.timerStarted = false;
     this.timerRemaining = puzzle.timeLimitSeconds || 0;
+    this.windPhaseSeconds = 0;
+    this.crosswindStrength = puzzle.crosswind ? 0.75 : 0;
+    this.cableSway = 0;
     return this.getState();
   }
 
@@ -48,7 +51,7 @@ export class Game {
   }
 
   adjust(amount) {
-    if (this.status !== "active") {
+    if (this.status !== "active" && this.status !== "rings") {
       return this.getState();
     }
 
@@ -57,7 +60,7 @@ export class Game {
   }
 
   setValue(value) {
-    if (this.status !== "active") {
+    if (this.status !== "active" && this.status !== "rings") {
       return this.getState();
     }
 
@@ -67,7 +70,11 @@ export class Game {
 
     this.value = Math.min(MAX_VALUE, Math.max(MIN_VALUE, Math.round(value)));
     this.hasAdjusted = true;
-    if (this.value === this.puzzle.targetValue) {
+    if (this.status === "rings") {
+      this.message = Math.abs(this.value - this.puzzle.targetValue) <= this.getBalanceTolerance()
+        ? this.puzzle.windHoldMessage
+        : this.puzzle.windWarningMessage;
+    } else if (this.value === this.puzzle.targetValue) {
       this.message = this.puzzle.targetMessage;
     } else {
       this.message = this.value < this.puzzle.targetValue
@@ -143,6 +150,12 @@ export class Game {
     const motorsReady = this.puzzle.dualLaneTargets
       ? this.motorEnabled.A && this.motorEnabled.B
       : this.motorEnabled.A || this.motorEnabled.B;
+    if (this.puzzle.crosswind && this.timerStarted) {
+      this.windPhaseSeconds += frameSeconds;
+      this.crosswindStrength = 0.55 + 0.45 * ((Math.sin(this.windPhaseSeconds * 1.35) + 1) / 2);
+      this.advanceCableSway(frameSeconds, motorsReady);
+    }
+
     if (motorsReady && (!hasTimer || this.timerStarted)) {
       const voltageSplit = calculateMotorVoltageSplit(this.value, this.puzzle.busVoltage);
       const motorAShare = this.motorEnabled.A ? voltageSplit.motorAVoltage / this.puzzle.busVoltage : 0;
@@ -151,7 +164,12 @@ export class Game {
       this.gearAngle = normalizeAngle(this.gearAngle + gearSpeed * frameSeconds);
     }
 
-    if (this.getRingStates().every((ring) => ring.aligned)) {
+    if (this.cableSway >= 100) {
+      this.status = "failed";
+      this.motorEnabled.A = false;
+      this.motorEnabled.B = false;
+      this.message = this.puzzle.crosswindFailureMessage;
+    } else if (this.getRingStates().every((ring) => ring.aligned)) {
       this.status = "solved";
       this.motorEnabled.A = false;
       this.motorEnabled.B = false;
@@ -179,8 +197,23 @@ export class Game {
     }
   }
 
+  getBalanceTolerance() {
+    return this.puzzle.balanceTolerancePercent || 0;
+  }
+
+  advanceCableSway(deltaSeconds, motorsReady) {
+    const imbalance = Math.max(0, Math.abs(this.value - this.puzzle.targetValue) - this.getBalanceTolerance());
+    if (motorsReady && imbalance === 0) {
+      this.cableSway = Math.max(0, this.cableSway - 26 * deltaSeconds);
+      return;
+    }
+
+    const swayRate = 16 + imbalance * 2 + (motorsReady ? 0 : 8);
+    this.cableSway = Math.min(100, this.cableSway + swayRate * this.crosswindStrength * deltaSeconds);
+  }
+
   getState() {
-    const isAligned = Math.abs(this.value - this.puzzle.targetValue) <= this.puzzle.tolerance;
+    const isAligned = Math.abs(this.value - this.puzzle.targetValue) <= this.getBalanceTolerance();
     const motorAShare = this.value / MAX_VALUE;
     const voltageSplit = calculateMotorVoltageSplit(this.value, this.puzzle.busVoltage);
     const targetVoltageSplit = calculateMotorVoltageSplit(this.puzzle.targetValue, this.puzzle.busVoltage);
@@ -200,6 +233,10 @@ export class Game {
       timerStarted: this.timerStarted,
       timerRemaining: this.timerRemaining,
       timeLimitSeconds: this.puzzle.timeLimitSeconds || 0,
+      crosswindEnabled: Boolean(this.puzzle.crosswind),
+      crosswindStrength: this.crosswindStrength,
+      cableSway: this.cableSway,
+      balanceTolerancePercent: this.getBalanceTolerance(),
       targetValue: this.puzzle.targetValue,
       targetMotorAVoltage: targetVoltageSplit.motorAVoltage,
       targetMotorBVoltage: targetVoltageSplit.motorBVoltage,
@@ -213,7 +250,7 @@ export class Game {
       },
       motorAState,
       motorBState,
-      alignmentState: this.status !== "active" ? "calibrated" : isAligned ? "in-range" : "fault",
+      alignmentState: this.status === "solved" ? "calibrated" : isAligned ? "in-range" : "fault",
       gearAngle: this.gearAngle,
       rings,
       alignedRingCount: rings.filter((ring) => ring.aligned).length,

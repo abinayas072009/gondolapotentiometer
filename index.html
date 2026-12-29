@@ -228,6 +228,37 @@
                 <span class="lane-target-card__state" id="lane-b-state">Waiting for target</span>
               </article>
             </div>
+            <section class="crosswind-monitor" aria-labelledby="crosswind-title">
+              <div class="crosswind-monitor__heading">
+                <div>
+                  <p class="eyebrow">Live conditions</p>
+                  <h3 id="crosswind-title">Crosswind · Cable sway</h3>
+                </div>
+                <strong class="crosswind-monitor__state" id="crosswind-state" data-state="steady">Line steady</strong>
+              </div>
+              <div class="crosswind-monitor__readings">
+                <p>Gust <strong id="crosswind-strength">75%</strong></p>
+                <div class="crosswind-monitor__meter">
+                  <div class="crosswind-monitor__meter-label">
+                    <span>Cable sway</span>
+                    <strong id="cable-sway-value">0%</strong>
+                  </div>
+                  <div
+                    class="crosswind-monitor__track"
+                    id="cable-sway-track"
+                    role="meter"
+                    aria-label="Cable sway"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                    aria-valuenow="0"
+                    aria-valuetext="Stable"
+                  >
+                    <span id="cable-sway-fill"></span>
+                  </div>
+                </div>
+              </div>
+              <p class="crosswind-monitor__hint">Keep the wiper within 2% of the target split. Correct balance damps the sway.</p>
+            </section>
           </section>
 
           <section class="operator-console" aria-labelledby="panel-title">
