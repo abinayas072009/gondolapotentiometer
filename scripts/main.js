@@ -1,5 +1,5 @@
 import { Game } from "./game/Game.js";
-import { openingPuzzle } from "./game/puzzles.js";
+import { levelTwoPuzzle, openingPuzzle } from "./game/puzzles.js";
 import { AmbientAudio } from "./ui/AmbientAudio.js";
 import { GameUI } from "./ui/GameUI.js";
 
@@ -7,6 +7,16 @@ const game = new Game(openingPuzzle);
 const ui = new GameUI(
   {
     slider: document.querySelector("#potentiometer-slider"),
+    sliderReferenceMark: document.querySelector("#slider-reference-mark"),
+    sliderReferenceLabel: document.querySelector("#slider-reference-label"),
+    gameScreen: document.querySelector("#game-screen"),
+    stageEyebrow: document.querySelector("#stage-eyebrow"),
+    stageTitle: document.querySelector("#stage-title"),
+    sceneCaption: document.querySelector("#scene-caption"),
+    footerPrimary: document.querySelector("#footer-primary"),
+    footerSecondary: document.querySelector("#footer-secondary"),
+    consoleEyebrow: document.querySelector("#console-eyebrow"),
+    consoleFootnote: document.querySelector("#console-footnote"),
     potentiometerValue: document.querySelector("#potentiometer-value"),
     motorAVoltage: document.querySelector("#motor-a-voltage"),
     motorBVoltage: document.querySelector("#motor-b-voltage"),
@@ -37,6 +47,25 @@ const ui = new GameUI(
     lessonProgress: document.querySelector("#lesson-progress"),
     lessonProgressFill: document.querySelector("#lesson-progress-fill"),
     lessonProgressLabel: document.querySelector("#lesson-progress-label"),
+    nextLevelButton: document.querySelector("#next-level-button"),
+    dualLaneBriefing: document.querySelector("#dual-lane-briefing"),
+    dualLaneInstructions: document.querySelector("#dual-lane-instructions"),
+    laneTargets: {
+      A: {
+        card: document.querySelector("#lane-a-card"),
+        share: document.querySelector("#lane-a-share"),
+        target: document.querySelector("#lane-a-target"),
+        live: document.querySelector("#lane-a-live"),
+        status: document.querySelector("#lane-a-state"),
+      },
+      B: {
+        card: document.querySelector("#lane-b-card"),
+        share: document.querySelector("#lane-b-share"),
+        target: document.querySelector("#lane-b-target"),
+        live: document.querySelector("#lane-b-live"),
+        status: document.querySelector("#lane-b-state"),
+      },
+    },
     motorAStatus: document.querySelector("#motor-a-status"),
     motorAState: document.querySelector("#motor-a-state"),
     motorBStatus: document.querySelector("#motor-b-status"),
@@ -46,9 +75,17 @@ const ui = new GameUI(
     consoleState: document.querySelector("#console-state"),
     scene: document.querySelector(".scene"),
     ringPuzzle: document.querySelector("#ring-puzzle"),
+    ringPuzzleEyebrow: document.querySelector("#ring-puzzle-eyebrow"),
+    ringPuzzleTitle: document.querySelector("#ring-puzzle-title"),
     ringPuzzleState: document.querySelector("#ring-puzzle-state"),
     ringPuzzleMessage: document.querySelector("#ring-puzzle-message"),
+    ringTimer: document.querySelector("#ring-timer"),
+    ringTimerValue: document.querySelector("#ring-timer-value"),
+    ringTimerTrack: document.querySelector("#ring-timer-track"),
+    ringTimerFill: document.querySelector("#ring-timer-fill"),
+    retryLevelTwoButton: document.querySelector("#retry-level-two"),
     ringProgressLabel: document.querySelector("#ring-progress-label"),
+    ringDriveNote: document.querySelector("#ring-drive-note"),
     ringProgress: document.querySelector("#ring-progress"),
     ringProgressFill: document.querySelector("#ring-progress-fill"),
     rings: [
@@ -105,6 +142,8 @@ const ui = new GameUI(
     onMotorToggle: (motorId, running) => ui.render(game.setMotorRunning(motorId, running)),
     onAdvance: (deltaSeconds) => game.advance(deltaSeconds),
     onTest: () => ui.render(game.runTest()),
+    onNextLevel: () => ui.render(game.loadPuzzle(levelTwoPuzzle)),
+    onRetryLevel: () => ui.render(game.restart()),
   },
 );
 

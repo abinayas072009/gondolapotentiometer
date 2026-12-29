@@ -15,6 +15,12 @@ export class GameUI {
     this.elements.testButton.addEventListener("click", () => {
       this.actions.onTest();
     });
+    this.elements.nextLevelButton.addEventListener("click", () => {
+      this.actions.onNextLevel();
+    });
+    this.elements.retryLevelTwoButton.addEventListener("click", () => {
+      this.actions.onRetryLevel();
+    });
     this.motionFrame = null;
     this.lastFrameTime = null;
   }
@@ -36,17 +42,52 @@ export class GameUI {
       level,
       levelCount,
       location,
+      title,
+      eyebrow,
+      sceneCaption,
+      sceneDescription,
+      environment,
+      footerPrimary,
+      footerSecondary,
+      consoleEyebrow,
+      consoleFootnote,
+      objective,
       hasAdjusted,
       ringPuzzleEnabled,
+      dualLaneTargets,
+      timerStarted,
+      timerRemaining,
+      timeLimitSeconds,
       targetValue,
+      targetMotorAVoltage,
+      targetMotorBVoltage,
       rings,
       alignedRingCount,
     } = state;
     const isCalibrationLocked = status !== "active";
     const isSolved = status === "solved";
+    const isTerminal = isSolved || status === "failed";
 
+    this.elements.gameScreen.dataset.environment = environment;
+    this.elements.gameScreen.setAttribute("aria-label", `Level ${level}: ${title}`);
+    this.elements.stageEyebrow.textContent = eyebrow;
+    this.elements.stageTitle.textContent = title;
+    this.elements.scene.setAttribute("aria-label", sceneDescription);
+    this.elements.sceneCaption.textContent = sceneCaption;
+    this.elements.footerPrimary.textContent = footerPrimary;
+    this.elements.footerSecondary.textContent = footerSecondary;
+    this.elements.consoleEyebrow.textContent = consoleEyebrow;
+    this.elements.consoleFootnote.textContent = status === "solved"
+      ? ringPuzzleEnabled
+        ? "Level 2 complete. Both voltage lanes and all coupled gear targets were verified."
+        : "Level 1 complete. The 24 V supply is balanced and verified."
+      : status === "failed"
+        ? "The timing window closed. Restart Level 2 to try the coupled gear run again."
+        : consoleFootnote;
     this.elements.slider.value = String(value);
     this.elements.slider.style.setProperty("--value-position", `${value}%`);
+    this.elements.sliderReferenceMark.style.left = `${targetValue}%`;
+    this.elements.sliderReferenceLabel.textContent = `Target · ${targetValue}%`;
     this.elements.potentiometerValue.textContent = `${value}%`;
     this.elements.motorAVoltage.textContent = motorAVoltage.toFixed(2);
     this.elements.motorBVoltage.textContent = motorBVoltage.toFixed(2);
@@ -57,8 +98,8 @@ export class GameUI {
     this.elements.levelCount.textContent = `/ ${String(levelCount).padStart(2, "0")}`;
     this.elements.location.textContent = location;
     this.elements.message.textContent = message;
-    this.renderMotor(this.elements.motors.A, motors.A, "A", isSolved);
-    this.renderMotor(this.elements.motors.B, motors.B, "B", isSolved);
+    this.renderMotor(this.elements.motors.A, motors.A, "A", isTerminal);
+    this.renderMotor(this.elements.motors.B, motors.B, "B", isTerminal);
     this.elements.motorAStatus.dataset.state = motorAState;
     this.elements.motorAState.textContent = {
       low: "Low",
@@ -88,43 +129,66 @@ export class GameUI {
         ? ringPuzzleEnabled
           ? "Targets aligned"
           : "Calibration complete"
+        : status === "failed"
+          ? "Timed run failed"
         : alignmentState === "in-range"
           ? "In target band"
           : "Bus imbalance";
     this.elements.slider.disabled = isCalibrationLocked;
     this.elements.testButton.disabled = isCalibrationLocked;
     this.elements.testButton.textContent = isSolved
-      ? "Lesson complete"
+      ? ringPuzzleEnabled ? "Level complete" : "Lesson complete"
       : isCalibrationLocked
         ? "Split locked"
-        : "Confirm the 60 / 40 split";
+        : dualLaneTargets
+          ? "Verify both lane targets"
+          : `Confirm the ${targetValue} / ${100 - targetValue} split`;
     this.elements.levelObjective.textContent = status === "active"
-      ? `Set Motor A to ${targetValue}% and Motor B to ${100 - targetValue}%`
-      : isSolved
-        ? ringPuzzleEnabled
-          ? "All coupled ring targets aligned"
-          : "Voltage balanced · Level 1 complete"
-        : "Align all three coupled rings";
+      ? objective
+      : status === "rings"
+        ? timerStarted
+          ? "Keep both lanes driving · align the rings"
+          : "Targets locked · start both motors together"
+        : status === "failed"
+          ? "Timed run failed · restart Level 2"
+          : ringPuzzleEnabled
+            ? "All coupled ring targets aligned"
+            : "Voltage balanced · Level 1 complete";
     this.renderLesson({
       status,
       value,
       hasAdjusted,
       targetValue,
+      level,
       isBalanced: alignmentState !== "fault",
       isSolved,
       motorAVoltage,
       motorBVoltage,
       message,
     });
-    this.elements.lessonGuide.hidden = ringPuzzleEnabled;
+    this.elements.lessonGuide.hidden = level !== 1;
+    this.elements.nextLevelButton.hidden = level !== 1 || !isSolved;
+    this.elements.dualLaneBriefing.hidden = !dualLaneTargets;
+    if (dualLaneTargets) {
+      this.renderLaneTargets({
+        status,
+        value,
+        targetValue,
+        motorAVoltage,
+        motorBVoltage,
+        targetMotorAVoltage,
+        targetMotorBVoltage,
+        objective,
+      });
+    }
     this.elements.ringPuzzle.hidden = !ringPuzzleEnabled;
     if (ringPuzzleEnabled) {
-      this.renderRingPuzzle(status, rings, alignedRingCount);
+      this.renderRingPuzzle(status, rings, alignedRingCount, timerStarted, timerRemaining, timeLimitSeconds);
     }
     this.syncMotionLoop(state);
   }
 
-  renderLesson({ status, value, hasAdjusted, targetValue, isBalanced, isSolved, motorAVoltage, motorBVoltage, message }) {
+  renderLesson({ status, value, hasAdjusted, targetValue, level, isBalanced, isSolved, motorAVoltage, motorBVoltage, message }) {
     const completedSteps = isSolved ? 3 : !hasAdjusted ? 0 : isBalanced ? 2 : 1;
     const currentStep = isSolved ? null : completedSteps;
     this.elements.lessonStepLabel.textContent = isSolved
@@ -153,6 +217,7 @@ export class GameUI {
     this.elements.lessonProgress.setAttribute("aria-valuenow", String(completedSteps));
     this.elements.lessonProgressFill.style.width = `${(completedSteps / 3) * 100}%`;
     this.elements.lessonProgressLabel.textContent = `${completedSteps} of 3 steps complete`;
+    this.elements.nextLevelButton.hidden = level !== 1 || !isSolved;
 
     if (isSolved) {
       this.elements.lessonPrompt.textContent = message;
@@ -166,7 +231,30 @@ export class GameUI {
     }
   }
 
-  renderMotor(elements, motor, motorId, isSolved) {
+  renderLaneTargets({ status, value, targetValue, motorAVoltage, motorBVoltage, targetMotorAVoltage, targetMotorBVoltage, objective }) {
+    this.elements.dualLaneInstructions.textContent = objective;
+    const targets = {
+      A: { share: targetValue, targetVoltage: targetMotorAVoltage, voltage: motorAVoltage },
+      B: { share: 100 - targetValue, targetVoltage: targetMotorBVoltage, voltage: motorBVoltage },
+    };
+
+    for (const [motorId, lane] of Object.entries(targets)) {
+      const elements = this.elements.laneTargets[motorId];
+      const targetReached = value === targetValue;
+      const state = status !== "active" ? "verified" : targetReached ? "ready" : "waiting";
+      elements.card.dataset.state = state;
+      elements.share.textContent = `${lane.share}%`;
+      elements.target.textContent = `${lane.targetVoltage.toFixed(2)} V`;
+      elements.live.textContent = `${lane.voltage.toFixed(2)} V`;
+      elements.status.textContent = state === "verified"
+        ? "Target verified"
+        : state === "ready"
+          ? "Target matched"
+          : "Adjust both targets";
+    }
+  }
+
+  renderMotor(elements, motor, motorId, isTerminal) {
     const statusLabels = {
       running: "Running",
       stopped: "Stopped",
@@ -187,23 +275,66 @@ export class GameUI {
     elements.speedFill.style.width = `${motor.speedPercent}%`;
     elements.speedTrack.setAttribute("aria-valuenow", String(motor.rpm));
     elements.toggleButton.setAttribute("aria-pressed", String(motor.enabled));
-    elements.toggleButton.disabled = isSolved || (!motor.enabled && motor.voltage <= 0);
+    elements.toggleButton.disabled = isTerminal || (!motor.enabled && motor.voltage <= 0);
     elements.toggleButton.textContent = motor.enabled ? `Stop motor ${motorId}` : `Start motor ${motorId}`;
   }
 
-  renderRingPuzzle(status, rings, alignedRingCount) {
-    const state = status === "active" ? "locked" : status === "solved" ? "solved" : "active";
+  renderRingPuzzle(status, rings, alignedRingCount, timerStarted, timerRemaining, timeLimitSeconds) {
+    const state = status === "active"
+      ? "locked"
+      : status === "failed"
+        ? "failed"
+        : status === "solved"
+          ? "solved"
+          : timeLimitSeconds > 0 && !timerStarted
+            ? "waiting"
+            : "active";
     this.elements.ringPuzzle.dataset.state = state;
+    this.elements.ringPuzzleEyebrow.textContent = timeLimitSeconds > 0
+      ? "Timed lock · Coupled gear train"
+      : "Secondary lock · Coupled gear train";
+    this.elements.ringPuzzleTitle.textContent = timeLimitSeconds > 0
+      ? "Align all three before time runs out"
+      : "Align the three rings";
+    this.elements.ringDriveNote.textContent = timeLimitSeconds > 0
+      ? "Run both motors together. Their target-share difference turns the linked train; each ring follows its gear ratio."
+      : "Motor A turns the train forward. Motor B reverses it. Both change every coupled ring by its gear ratio.";
     this.elements.ringPuzzleState.textContent = {
       locked: "Locked",
+      waiting: "Waiting for both lanes",
       active: "Gears turning",
       solved: "All targets aligned",
+      failed: "Time expired",
     }[state];
     this.elements.ringPuzzleMessage.textContent = {
       locked: "Balance and verify the motor split to release the coupled gears.",
-      active: "Start a motor to turn the train. Motor B reverses it; stop when all target ticks line up.",
+      waiting: "Both lane targets are verified. Start both motors together to begin the timed gear run.",
+      active: timeLimitSeconds > 0
+        ? "Keep both motors running. The linked lane drives turn all three gears together; align every target before the clock runs out."
+        : "Start a motor to turn the train. Motor B reverses it; stop when all target ticks line up.",
       solved: "All ring targets aligned. The motor controls have shut down.",
+      failed: "The timing window closed. Restart Level 2 and try the paired drive again.",
     }[state];
+    this.elements.ringTimer.hidden = timeLimitSeconds <= 0;
+    this.elements.ringTimerTrack.hidden = timeLimitSeconds <= 0;
+    this.elements.retryLevelTwoButton.hidden = status !== "failed";
+    if (timeLimitSeconds > 0) {
+      const remainingPercent = (timerRemaining / timeLimitSeconds) * 100;
+      this.elements.ringTimerValue.textContent = `${timerRemaining.toFixed(1)}s`;
+      this.elements.ringTimer.dataset.state = !timerStarted
+        ? "waiting"
+        : timerRemaining <= 3
+          ? "urgent"
+          : "active";
+      this.elements.ringTimerTrack.setAttribute("aria-valuemax", String(timeLimitSeconds));
+      this.elements.ringTimerTrack.setAttribute("aria-valuenow", timerRemaining.toFixed(1));
+      this.elements.ringTimerTrack.dataset.state = !timerStarted
+        ? "waiting"
+        : timerRemaining <= 3
+          ? "urgent"
+          : "active";
+      this.elements.ringTimerFill.style.width = `${remainingPercent}%`;
+    }
     this.elements.ringProgressLabel.textContent = `${alignedRingCount} / ${rings.length} targets aligned`;
     this.elements.ringProgress.setAttribute("aria-valuemax", String(rings.length));
     this.elements.ringProgress.setAttribute("aria-valuenow", String(alignedRingCount));
@@ -211,7 +342,13 @@ export class GameUI {
 
     rings.forEach((ring, index) => {
       const elements = this.elements.rings[index];
-      const ringState = state === "locked" ? "locked" : ring.aligned ? "aligned" : "active";
+      const ringState = state === "locked" || state === "waiting"
+        ? "locked"
+        : ring.aligned
+          ? "aligned"
+          : state === "failed"
+            ? "failed"
+            : "active";
       elements.card.dataset.state = ringState;
       elements.dial.style.setProperty("--ring-angle", `${ring.currentAngle}deg`);
       elements.needle.style.setProperty("--ring-angle", `${ring.currentAngle}deg`);
@@ -221,14 +358,20 @@ export class GameUI {
         ? "Locked"
         : ringState === "aligned"
           ? "Target reached"
-          : "Aligning";
+          : ringState === "failed"
+            ? "Missed"
+            : "Aligning";
     });
   }
 
   syncMotionLoop(state) {
     const motorA = state.motors.A.running ? state.motors.A.commandPercent : 0;
     const motorB = state.motors.B.running ? state.motors.B.commandPercent : 0;
-    const shouldAdvance = state.status === "rings" && Math.abs(motorA - motorB) > 0.001;
+    const shouldAdvance = state.status === "rings" && (
+      state.timeLimitSeconds > 0
+        ? state.timerStarted
+        : Math.abs(motorA - motorB) > 0.001
+    );
 
     if (!shouldAdvance) {
       if (this.motionFrame !== null) {

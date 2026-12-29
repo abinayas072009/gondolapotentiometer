@@ -554,6 +554,45 @@ h1 span {
   box-shadow: 0 0 9px 2px rgb(242 210 143 / 48%);
 }
 
+.game-screen[data-environment="overcast"] .scene {
+  border-color: #505962;
+  background:
+    radial-gradient(ellipse at 68% 24%, rgb(167 176 174 / 13%), transparent 26%),
+    linear-gradient(180deg, #303a42 0%, #39464a 50%, #202b2b 100%);
+}
+
+.game-screen[data-environment="overcast"] .scene__stars {
+  display: none;
+}
+
+.game-screen[data-environment="overcast"] .scene__moon {
+  background: radial-gradient(circle, #c0c6c3 0 2%, #a5b0ae 8%, rgb(134 149 146 / 28%) 45%, transparent 72%);
+  opacity: 0.34;
+}
+
+.game-screen[data-environment="overcast"] .scene__ridge--distant {
+  background: linear-gradient(145deg, #657477, #46585a 62%, #364648);
+  opacity: 0.72;
+}
+
+.game-screen[data-environment="overcast"] .scene__ridge--middle {
+  background: linear-gradient(155deg, #485a5b, #293a3a 74%);
+}
+
+.game-screen[data-environment="overcast"] .scene__ridge--near {
+  background: linear-gradient(160deg, #344745, #1d2c2b 70%);
+}
+
+.game-screen[data-environment="overcast"] .scene__mist {
+  background: linear-gradient(180deg, transparent, rgb(182 195 191 / 18%), transparent);
+  animation-duration: 9s;
+}
+
+.game-screen[data-environment="overcast"] .scene__station-light {
+  background: #d3a66a;
+  box-shadow: 0 0 10px 3px rgb(211 166 106 / 50%);
+}
+
 .scene__caption {
   position: absolute;
   z-index: 10;
@@ -802,6 +841,145 @@ h2 {
   color: #a4af9b;
   font-size: 0.61rem;
   text-align: right;
+}
+
+.lesson-guide__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.lesson-guide__footer .button {
+  min-width: 190px;
+}
+
+.dual-lane-briefing {
+  margin-top: 12px;
+  padding: clamp(18px, 3vw, 24px);
+  border: 1px solid #49515a;
+  background:
+    radial-gradient(ellipse at 100% 0%, rgb(120 147 164 / 11%), transparent 48%),
+    linear-gradient(145deg, #20252a, #171b20 78%);
+  box-shadow: 0 14px 36px rgb(0 0 0 / 18%);
+}
+
+.dual-lane-briefing__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #3e464e;
+}
+
+.dual-lane-briefing__heading .eyebrow {
+  margin-bottom: 4px;
+  color: #a9bdc9;
+}
+
+.dual-lane-briefing__heading h2 {
+  margin: 0;
+  color: #e2e8e9;
+  font-family: Georgia, serif;
+  font-size: 1.28rem;
+  font-weight: 400;
+}
+
+.dual-lane-briefing__badge {
+  flex: 0 0 auto;
+  padding: 6px 8px;
+  border: 1px solid #746148;
+  color: #d7bc8c;
+  font-size: 0.58rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.dual-lane-briefing__instructions {
+  margin: 12px 0;
+  color: #c1cbd0;
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.dual-lane-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.lane-target-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 6px 10px;
+  min-width: 0;
+  padding: 13px;
+  border: 1px solid #414a50;
+  background: rgb(9 13 17 / 42%);
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.lane-target-card[data-state="ready"] {
+  border-color: #9c8b67;
+  background: rgb(96 81 53 / 17%);
+}
+
+.lane-target-card[data-state="verified"] {
+  border-color: #637d68;
+  background: rgb(51 76 57 / 24%);
+}
+
+.lane-target-card__name,
+.lane-target-card__state {
+  grid-column: 1 / -1;
+}
+
+.lane-target-card__name {
+  color: #aebbc0;
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.lane-target-card__share {
+  color: #e5e3d8;
+  font-family: Georgia, serif;
+  font-size: 1.45rem;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.lane-target-card__voltage,
+.lane-target-card__actual {
+  color: #9ba8ac;
+  font-size: 0.66rem;
+  text-align: right;
+}
+
+.lane-target-card__voltage b,
+.lane-target-card__actual b {
+  color: #d9e0dc;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.lane-target-card__state {
+  padding-top: 7px;
+  border-top: 1px solid #3a4348;
+  color: #a5b1b2;
+  font-size: 0.58rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.lane-target-card[data-state="ready"] .lane-target-card__state {
+  color: #dbc18c;
+}
+
+.lane-target-card[data-state="verified"] .lane-target-card__state {
+  color: #a8c397;
 }
 
 .operator-console {
@@ -1341,6 +1519,12 @@ h2 {
   font-size: 1.35rem;
 }
 
+.ring-puzzle__readouts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .ring-puzzle__state {
   flex: 0 0 auto;
   padding: 7px 10px;
@@ -1351,9 +1535,68 @@ h2 {
   text-transform: uppercase;
 }
 
+.ring-puzzle__readouts .ring-puzzle__state {
+  margin: 0;
+}
+
+.ring-timer {
+  display: grid;
+  min-width: 62px;
+  justify-items: center;
+  padding: 5px 8px;
+  border: 1px solid #50565a;
+  background: #101518;
+  font-variant-numeric: tabular-nums;
+}
+
+.ring-timer small {
+  color: #a4afb1;
+  font-size: 0.5rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.ring-timer strong {
+  color: #e3e1d7;
+  font-size: 0.8rem;
+}
+
+.ring-timer[data-state="urgent"] {
+  border-color: #9c685b;
+}
+
+.ring-timer[data-state="urgent"] strong {
+  color: #e4a590;
+}
+
+.ring-timer-track {
+  height: 5px;
+  margin-top: 12px;
+  overflow: hidden;
+  border: 1px solid #454d50;
+  background: #0c1113;
+}
+
+.ring-timer-track span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #9db5bd;
+  transition: width 80ms linear;
+}
+
+.ring-timer-track[data-state="urgent"] span {
+  background: #c47b68;
+}
+
 .ring-puzzle[data-state="active"] .ring-puzzle__state {
   border-color: #796844;
   color: #d3b77f;
+}
+
+.ring-puzzle[data-state="waiting"] .ring-puzzle__state {
+  border-color: #687478;
+  color: #b7c3c4;
 }
 
 .ring-puzzle[data-state="solved"] .ring-puzzle__state {
@@ -1361,11 +1604,20 @@ h2 {
   color: #a7c397;
 }
 
+.ring-puzzle[data-state="failed"] .ring-puzzle__state {
+  border-color: #80554c;
+  color: #d49380;
+}
+
 .ring-puzzle__message {
   margin: 12px 0 16px;
   color: #b6b9ad;
   font-size: 0.78rem;
   line-height: 1.5;
+}
+
+.ring-puzzle__retry {
+  margin: 0 0 15px;
 }
 
 .ring-grid {
@@ -1383,7 +1635,8 @@ h2 {
   transition: border-color 160ms ease, background-color 160ms ease, opacity 160ms ease;
 }
 
-.ring-puzzle[data-state="locked"] .ring-card {
+.ring-puzzle[data-state="locked"] .ring-card,
+.ring-puzzle[data-state="waiting"] .ring-card {
   opacity: 0.62;
 }
 
@@ -1394,6 +1647,11 @@ h2 {
 .ring-card[data-state="aligned"] {
   border-color: #5b7553;
   background: rgb(35 48 34 / 42%);
+}
+
+.ring-card[data-state="failed"] {
+  border-color: #765147;
+  background: rgb(62 38 32 / 28%);
 }
 
 .gear-ring {
@@ -2267,6 +2525,16 @@ kbd {
 }
 
 @media (max-width: 680px) {
+  .ring-puzzle__heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .ring-puzzle__readouts {
+    width: 100%;
+    justify-content: space-between;
+  }
+
   .level-strip {
     grid-template-columns: 76px minmax(0, 1fr);
     gap: 12px;
@@ -2287,6 +2555,15 @@ kbd {
 
   .lesson-steps {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lesson-guide__footer {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .lesson-guide__footer .button {
+    width: 100%;
   }
 
   .ring-grid {

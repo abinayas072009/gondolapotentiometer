@@ -27,16 +27,24 @@ export function calculateMotorVoltageSplit(positionPercent, busVoltage) {
 
 export class Game {
   constructor(puzzle) {
+    this.loadPuzzle(puzzle);
+  }
+
+  loadPuzzle(puzzle) {
     this.puzzle = puzzle;
     this.value = puzzle.initialValue;
     this.status = "active";
     this.message = puzzle.clue;
     this.hasAdjusted = false;
-    this.motorEnabled = {
-      A: false,
-      B: false,
-    };
+    this.motorEnabled = { A: false, B: false };
     this.gearAngle = 0;
+    this.timerStarted = false;
+    this.timerRemaining = puzzle.timeLimitSeconds || 0;
+    return this.getState();
+  }
+
+  restart() {
+    return this.loadPuzzle(this.puzzle);
   }
 
   adjust(amount) {
@@ -76,8 +84,8 @@ export class Game {
     if (typeof running !== "boolean") {
       throw new TypeError("Motor running state must be a boolean.");
     }
-    if (this.status === "solved" && running) {
-      throw new RangeError("The coupled gear puzzle is already complete.");
+    if ((this.status === "solved" || this.status === "failed") && running) {
+      throw new RangeError("This level has ended; restart it before starting a motor.");
     }
 
     const voltageSplit = calculateMotorVoltageSplit(this.value, this.puzzle.busVoltage);
@@ -87,6 +95,7 @@ export class Game {
     }
 
     this.motorEnabled[motorId] = running;
+    this.startTimedRunIfReady();
     return this.getState();
   }
 
@@ -99,7 +108,8 @@ export class Game {
     if (difference <= this.puzzle.tolerance) {
       this.status = this.puzzle.ringPuzzleEnabled ? "rings" : "solved";
       if (this.status === "rings") {
-        this.message = "The 60 / 40 split holds. The coupled gears unlock. Start a motor and align all three target rings.";
+        this.message = this.puzzle.gearUnlockMessage || "The voltage split holds. The coupled gears unlock.";
+        this.startTimedRunIfReady();
       } else {
         this.motorEnabled.A = false;
         this.motorEnabled.B = false;
@@ -107,7 +117,7 @@ export class Game {
       }
     } else {
       const { motorAVoltage, motorBVoltage } = calculateMotorVoltageSplit(this.value, this.puzzle.busVoltage);
-      this.message = `Not balanced yet: Motor A has ${motorAVoltage.toFixed(2)} V and Motor B has ${motorBVoltage.toFixed(2)} V. Adjust toward 60%, then test again.`;
+      this.message = `Targets do not match yet: Motor A has ${motorAVoltage.toFixed(2)} V and Motor B has ${motorBVoltage.toFixed(2)} V. Adjust toward ${this.puzzle.targetValue}%, then test again.`;
     }
 
     return this.getState();
@@ -124,26 +134,56 @@ export class Game {
       throw new RangeError("Gear simulation time cannot be negative.");
     }
 
-    const voltageSplit = calculateMotorVoltageSplit(this.value, this.puzzle.busVoltage);
-    const motorAShare = this.motorEnabled.A ? voltageSplit.motorAVoltage / this.puzzle.busVoltage : 0;
-    const motorBShare = this.motorEnabled.B ? voltageSplit.motorBVoltage / this.puzzle.busVoltage : 0;
-    const gearSpeed = (motorAShare - motorBShare) * this.puzzle.maxGearDegreesPerSecond;
-    this.gearAngle = normalizeAngle(this.gearAngle + gearSpeed * Math.min(deltaSeconds, 0.1));
+    const frameSeconds = Math.min(deltaSeconds, 0.1);
+    const hasTimer = this.puzzle.timeLimitSeconds > 0;
+    if (hasTimer && this.timerStarted) {
+      this.timerRemaining = Math.max(0, this.timerRemaining - frameSeconds);
+    }
+
+    const motorsReady = this.puzzle.dualLaneTargets
+      ? this.motorEnabled.A && this.motorEnabled.B
+      : this.motorEnabled.A || this.motorEnabled.B;
+    if (motorsReady && (!hasTimer || this.timerStarted)) {
+      const voltageSplit = calculateMotorVoltageSplit(this.value, this.puzzle.busVoltage);
+      const motorAShare = this.motorEnabled.A ? voltageSplit.motorAVoltage / this.puzzle.busVoltage : 0;
+      const motorBShare = this.motorEnabled.B ? voltageSplit.motorBVoltage / this.puzzle.busVoltage : 0;
+      const gearSpeed = (motorAShare - motorBShare) * this.puzzle.maxGearDegreesPerSecond;
+      this.gearAngle = normalizeAngle(this.gearAngle + gearSpeed * frameSeconds);
+    }
 
     if (this.getRingStates().every((ring) => ring.aligned)) {
       this.status = "solved";
       this.motorEnabled.A = false;
       this.motorEnabled.B = false;
-      this.message = "All three gear rings hit their marks. The motors cut out. Something answers from the far station.";
+      this.message = this.puzzle.successMessage;
+    } else if (hasTimer && this.timerStarted && this.timerRemaining <= 0) {
+      this.status = "failed";
+      this.motorEnabled.A = false;
+      this.motorEnabled.B = false;
+      this.message = this.puzzle.timeoutMessage || "Time expired before the rings aligned. Restart the level and try again.";
     }
 
     return this.getState();
+  }
+
+  startTimedRunIfReady() {
+    if (
+      this.status === "rings"
+      && this.puzzle.timeLimitSeconds > 0
+      && !this.timerStarted
+      && this.motorEnabled.A
+      && this.motorEnabled.B
+    ) {
+      this.timerStarted = true;
+      this.timerRemaining = this.puzzle.timeLimitSeconds;
+    }
   }
 
   getState() {
     const isAligned = Math.abs(this.value - this.puzzle.targetValue) <= this.puzzle.tolerance;
     const motorAShare = this.value / MAX_VALUE;
     const voltageSplit = calculateMotorVoltageSplit(this.value, this.puzzle.busVoltage);
+    const targetVoltageSplit = calculateMotorVoltageSplit(this.puzzle.targetValue, this.puzzle.busVoltage);
     const motorA = this.getMotorTelemetry(voltageSplit.motorAVoltage, this.motorEnabled.A);
     const motorB = this.getMotorTelemetry(voltageSplit.motorBVoltage, this.motorEnabled.B);
     const motorAState = isAligned ? "balanced" : this.value < this.puzzle.targetValue ? "low" : "high";
@@ -156,7 +196,13 @@ export class Game {
       message: this.message,
       hasAdjusted: this.hasAdjusted,
       ringPuzzleEnabled: this.puzzle.ringPuzzleEnabled,
+      dualLaneTargets: this.puzzle.dualLaneTargets || false,
+      timerStarted: this.timerStarted,
+      timerRemaining: this.timerRemaining,
+      timeLimitSeconds: this.puzzle.timeLimitSeconds || 0,
       targetValue: this.puzzle.targetValue,
+      targetMotorAVoltage: targetVoltageSplit.motorAVoltage,
+      targetMotorBVoltage: targetVoltageSplit.motorBVoltage,
       ...voltageSplit,
       motorBusVoltage: this.puzzle.busVoltage,
       wiperVoltage: this.puzzle.sensorReferenceVoltage * motorAShare,
@@ -174,6 +220,16 @@ export class Game {
       level: this.puzzle.level,
       levelCount: this.puzzle.levelCount,
       location: this.puzzle.location,
+      title: this.puzzle.title,
+      eyebrow: this.puzzle.eyebrow,
+      sceneCaption: this.puzzle.sceneCaption,
+      environment: this.puzzle.environment,
+      objective: this.puzzle.objective,
+      sceneDescription: this.puzzle.sceneDescription,
+      footerPrimary: this.puzzle.footerPrimary,
+      footerSecondary: this.puzzle.footerSecondary,
+      consoleEyebrow: this.puzzle.consoleEyebrow,
+      consoleFootnote: this.puzzle.consoleFootnote,
     };
   }
 

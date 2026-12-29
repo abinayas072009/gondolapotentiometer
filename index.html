@@ -67,17 +67,18 @@
           <li><span>01</span> Move the wiper to divide the shared 24 V supply between both motors.</li>
           <li><span>02</span> At 60%, Motor A receives 14.40 V and Motor B receives 9.60 V.</li>
           <li><span>03</span> Confirm the readings add up to 24 V, then run the calibration test.</li>
+          <li><span>04</span> In Level 2, meet both lane targets and align the coupled gears within the timed window.</li>
         </ol>
         <p class="dialog-warning">Take your time. The live readings will change as you move the wiper.</p>
         <button class="button button--primary dialog-continue" id="instructions-continue" type="button">Understood</button>
       </dialog>
 
-      <section class="game-screen" id="game-screen" data-environment="calm" hidden aria-label="Level 1 voltage-balancing lesson">
+      <section class="game-screen" id="game-screen" data-environment="calm" hidden aria-labelledby="stage-title">
         <div class="game-shell">
           <header class="masthead">
             <div>
-              <p class="eyebrow">High Alpine Tramway · Training run</p>
-              <h2>North ridge calibration</h2>
+              <p class="eyebrow" id="stage-eyebrow">High Alpine Tramway · Training run</p>
+              <h2 id="stage-title">North ridge calibration</h2>
             </div>
             <button class="return-button" id="return-button" type="button">← Main menu</button>
           </header>
@@ -129,7 +130,7 @@
                 <span class="scene__station-light"></span>
               </div>
             </div>
-            <p class="scene__caption"><span class="scene__beacon" aria-hidden="true"></span>Line 02 · North ridge span</p>
+            <p class="scene__caption"><span class="scene__beacon" aria-hidden="true"></span><span id="scene-caption">Line 02 · North ridge span</span></p>
           </section>
 
           <section class="level-strip" aria-label="Current level">
@@ -179,13 +180,45 @@
             <div class="lesson-progress" role="progressbar" aria-label="Lesson progress" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0" id="lesson-progress">
               <span id="lesson-progress-fill"></span>
             </div>
-            <p class="lesson-guide__progress" id="lesson-progress-label">0 of 3 steps complete</p>
+            <div class="lesson-guide__footer">
+              <p class="lesson-guide__progress" id="lesson-progress-label">0 of 3 steps complete</p>
+              <button class="button button--primary" id="next-level-button" type="button" hidden>Continue to Level 2</button>
+            </div>
+          </section>
+
+          <section class="dual-lane-briefing" id="dual-lane-briefing" aria-labelledby="dual-lane-title" hidden>
+            <header class="dual-lane-briefing__heading">
+              <div>
+                <p class="eyebrow">Level 2 · Two independent haul lanes</p>
+                <h2 id="dual-lane-title">Hold both targets together</h2>
+              </div>
+              <span class="dual-lane-briefing__badge">Tight tolerance</span>
+            </header>
+            <p class="dual-lane-briefing__instructions" id="dual-lane-instructions">
+              One wiper controls both lanes. Set the paired 65 / 35 targets, verify them, then start both drives together to begin the 9-second gear run.
+            </p>
+            <div class="dual-lane-grid">
+              <article class="lane-target-card" id="lane-a-card" data-state="waiting">
+                <span class="lane-target-card__name">Lane A · Uphill</span>
+                <strong class="lane-target-card__share" id="lane-a-share">65%</strong>
+                <span class="lane-target-card__voltage">Target <b id="lane-a-target">15.60 V</b></span>
+                <span class="lane-target-card__actual">Live <b id="lane-a-live">10.80 V</b></span>
+                <span class="lane-target-card__state" id="lane-a-state">Waiting for target</span>
+              </article>
+              <article class="lane-target-card" id="lane-b-card" data-state="waiting">
+                <span class="lane-target-card__name">Lane B · Return</span>
+                <strong class="lane-target-card__share" id="lane-b-share">35%</strong>
+                <span class="lane-target-card__voltage">Target <b id="lane-b-target">8.40 V</b></span>
+                <span class="lane-target-card__actual">Live <b id="lane-b-live">13.20 V</b></span>
+                <span class="lane-target-card__state" id="lane-b-state">Waiting for target</span>
+              </article>
+            </div>
           </section>
 
           <section class="operator-console" aria-labelledby="panel-title">
             <div class="console-heading">
               <div>
-                <p class="eyebrow">Control console · Circuit 01</p>
+                <p class="eyebrow" id="console-eyebrow">Control console · Circuit 01</p>
                 <h2 id="panel-title">Sheave potentiometer</h2>
               </div>
               <span class="console-state" id="console-state" data-state="fault">Signal fault</span>
@@ -199,11 +232,11 @@
                 </div>
                 <div class="potentiometer-slider-wrap">
                   <input class="potentiometer-slider" id="potentiometer-slider" type="range" min="0" max="100" step="1" value="25" aria-describedby="message">
-                  <span class="slider-reference-mark" aria-hidden="true"></span>
+                  <span class="slider-reference-mark" id="slider-reference-mark" aria-hidden="true"></span>
                 </div>
                 <div class="slider-scale" aria-hidden="true">
                   <span>0%</span>
-                  <span>Reference · 60%</span>
+                  <span id="slider-reference-label">Reference · 60%</span>
                   <span>100%</span>
                 </div>
                 <div class="sheave-readings" aria-label="Cable sheave sensor readings">
@@ -299,7 +332,7 @@
             </div>
 
             <div class="console-actions">
-              <p class="console-footnote">Run each motor independently. Its speed follows the live voltage share from the sheave wiper.</p>
+              <p class="console-footnote" id="console-footnote">Run each motor independently. Its speed follows the live voltage share from the sheave wiper.</p>
               <button class="button button--primary" id="test-button" type="button">Run calibration test</button>
             </div>
           </section>
@@ -307,12 +340,22 @@
           <section class="ring-puzzle" id="ring-puzzle" data-state="locked" aria-labelledby="ring-puzzle-title">
             <header class="ring-puzzle__heading">
               <div>
-                <p class="eyebrow">Secondary lock · Coupled gear train</p>
+                <p class="eyebrow" id="ring-puzzle-eyebrow">Secondary lock · Coupled gear train</p>
                 <h2 id="ring-puzzle-title">Align the three rings</h2>
               </div>
-              <span class="ring-puzzle__state" id="ring-puzzle-state">Locked</span>
+              <div class="ring-puzzle__readouts">
+                <span class="ring-puzzle__state" id="ring-puzzle-state">Locked</span>
+                <span class="ring-timer" id="ring-timer" data-state="waiting" hidden>
+                  <small>Time left</small>
+                  <strong id="ring-timer-value">9.0s</strong>
+                </span>
+              </div>
             </header>
+            <div class="ring-timer-track" id="ring-timer-track" role="progressbar" aria-label="Timed gear alignment" aria-valuemin="0" aria-valuemax="9" aria-valuenow="9" hidden>
+              <span id="ring-timer-fill"></span>
+            </div>
             <p class="ring-puzzle__message" id="ring-puzzle-message">Balance and verify the motor split to release the coupled gears.</p>
+            <button class="button button--primary ring-puzzle__retry" id="retry-level-two" type="button" hidden>Restart Level 2</button>
             <div class="ring-grid">
               <article class="ring-card" id="ring-one-card" data-state="locked" aria-labelledby="ring-one-title">
                 <div class="gear-ring" id="ring-one-dial" aria-hidden="true">
@@ -367,13 +410,13 @@
               <div class="ring-progress" role="progressbar" aria-label="Ring targets aligned" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0" id="ring-progress">
                 <span id="ring-progress-fill"></span>
               </div>
-              <p>Motor A turns the train forward. Motor B reverses it. Both change every coupled ring by its gear ratio.</p>
+              <p id="ring-drive-note">Motor A turns the train forward. Motor B reverses it. Both change every coupled ring by its gear ratio.</p>
             </div>
           </section>
 
           <footer class="footer">
-            <span>Morning run · Clear skies</span>
-            <span>North ridge · Light breeze</span>
+            <span id="footer-primary">Morning run · Clear skies</span>
+            <span id="footer-secondary">North ridge · Light breeze</span>
           </footer>
         </div>
       </section>
