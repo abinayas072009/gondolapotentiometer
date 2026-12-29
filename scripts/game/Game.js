@@ -1,6 +1,22 @@
 const MIN_VALUE = 0;
 const MAX_VALUE = 100;
 
+export function calculateMotorVoltageSplit(positionPercent, busVoltage) {
+  if (!Number.isFinite(positionPercent) || !Number.isFinite(busVoltage)) {
+    throw new TypeError("Potentiometer position and bus voltage must be finite numbers.");
+  }
+  if (busVoltage < 0) {
+    throw new RangeError("Motor bus voltage cannot be negative.");
+  }
+
+  const position = Math.min(MAX_VALUE, Math.max(MIN_VALUE, positionPercent));
+  const motorAVoltage = busVoltage * (position / MAX_VALUE);
+  return {
+    motorAVoltage,
+    motorBVoltage: busVoltage - motorAVoltage,
+  };
+}
+
 export class Game {
   constructor(puzzle) {
     this.puzzle = puzzle;
@@ -52,8 +68,7 @@ export class Game {
   getState() {
     const isAligned = Math.abs(this.value - this.puzzle.targetValue) <= this.puzzle.tolerance;
     const motorAShare = this.value / MAX_VALUE;
-    const motorAVoltage = this.puzzle.busVoltage * motorAShare;
-    const motorBVoltage = this.puzzle.busVoltage - motorAVoltage;
+    const voltageSplit = calculateMotorVoltageSplit(this.value, this.puzzle.busVoltage);
     const motorAState = isAligned ? "balanced" : this.value < this.puzzle.targetValue ? "low" : "high";
     const motorBState = isAligned ? "balanced" : this.value < this.puzzle.targetValue ? "high" : "low";
 
@@ -61,8 +76,7 @@ export class Game {
       value: this.value,
       status: this.status,
       message: this.message,
-      motorAVoltage,
-      motorBVoltage,
+      ...voltageSplit,
       motorBusVoltage: this.puzzle.busVoltage,
       wiperVoltage: this.puzzle.sensorReferenceVoltage * motorAShare,
       sheaveAngle: this.puzzle.sheaveAngleMax * motorAShare,
