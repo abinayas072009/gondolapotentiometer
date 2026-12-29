@@ -258,18 +258,22 @@ h1 span {
 
 .scene__cable--upper {
   --cable-angle: -3deg;
-  top: 30%;
+  top: calc(30% + var(--crosswind-deflection, 0%));
 }
 
 .scene__cable--lower {
   --cable-angle: -2.2deg;
-  top: 38%;
+  top: calc(38% - var(--crosswind-deflection, 0%));
   height: 1px;
   opacity: 0.67;
 }
 
 .scene[data-crosswind="true"] .scene__cable {
   animation: cable-crosswind var(--crosswind-period, 3s) ease-in-out infinite alternate;
+}
+
+.scene[data-crosswind="true"] .scene__cable--lower {
+  animation-direction: alternate-reverse;
 }
 
 .scene[data-motor-a-running="true"] .scene__cable--motor-a {
@@ -290,6 +294,7 @@ h1 span {
   animation:
     cable-haul-reverse var(--motor-b-duration, 10s) linear infinite,
     cable-crosswind var(--crosswind-period, 3s) ease-in-out infinite alternate;
+  animation-direction: normal, alternate-reverse;
 }
 
 .scene[data-crosswind="true"] .scene__cabin-body {
@@ -297,12 +302,9 @@ h1 span {
   animation: cabin-crosswind var(--crosswind-period, 3s) ease-in-out infinite alternate;
 }
 
-.scene[data-motor-a-running="true"] .scene__cabin--motor-a {
-  animation: cabin-haul-uphill var(--motor-a-duration, 10s) linear infinite;
-}
-
-.scene[data-motor-b-running="true"] .scene__cabin--motor-b {
-  animation: cabin-haul-return var(--motor-b-duration, 10s) linear infinite;
+.scene[data-collision="true"] .scene__cable {
+  border-top-color: #e07968;
+  box-shadow: 0 0 10px rgb(224 96 76 / 80%);
 }
 
 .scene[data-motor-a-running="true"] .scene__motor span {
@@ -395,8 +397,8 @@ h1 span {
 }
 
 .scene__cabin--far {
-  top: 25%;
-  left: 13%;
+  top: calc(25% + var(--crosswind-deflection, 0%));
+  left: calc(var(--gondola-a-position, 13%) + var(--gondola-a-drift, 0%));
   transform: scale(0.68) rotate(-3deg);
   opacity: 0.68;
 }
@@ -406,8 +408,8 @@ h1 span {
 }
 
 .scene__cabin--near {
-  top: 31%;
-  left: 74%;
+  top: calc(31% - var(--crosswind-deflection, 0%));
+  left: calc(var(--gondola-b-position, 74%) + var(--gondola-b-drift, 0%));
   transform: scale(0.82) rotate(-3deg);
   opacity: 0.86;
 }
@@ -2111,8 +2113,6 @@ h2 {
   .motor-control-card[data-running="true"] .motor-rotor i,
   .scene[data-motor-a-running="true"] .scene__cable--motor-a,
   .scene[data-motor-b-running="true"] .scene__cable--motor-b,
-  .scene[data-motor-a-running="true"] .scene__cabin--motor-a,
-  .scene[data-motor-b-running="true"] .scene__cabin--motor-b,
   .scene[data-motor-a-running="true"] .scene__motor span,
   .scene[data-motor-b-running="true"] .scene__motor span,
   .scene[data-crosswind="true"] .scene__cable,
@@ -2120,6 +2120,24 @@ h2 {
   .scene[data-crosswind="true"][data-motor-a-running="true"] .scene__cable--motor-a,
   .scene[data-crosswind="true"][data-motor-b-running="true"] .scene__cable--motor-b {
     animation: none;
+  }
+
+  .scene__cable--upper {
+    top: 30%;
+  }
+
+  .scene__cable--lower {
+    top: 38%;
+  }
+
+  .scene__cabin--far {
+    top: 25%;
+    left: 13%;
+  }
+
+  .scene__cabin--near {
+    top: 31%;
+    left: 74%;
   }
 }
 
@@ -2963,25 +2981,5 @@ kbd {
 
   to {
     transform: rotate(var(--crosswind-sway, 1deg));
-  }
-}
-
-@keyframes cabin-haul-uphill {
-  from {
-    left: -9%;
-  }
-
-  to {
-    left: 110%;
-  }
-}
-
-@keyframes cabin-haul-return {
-  from {
-    left: 110%;
-  }
-
-  to {
-    left: -9%;
   }
 }

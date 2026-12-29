@@ -70,6 +70,12 @@ export const levelTwoPuzzle = Object.freeze({
   gearUnlockMessage: "Both targets are verified. Start both motors together, hold the wiper within 2% of balance, and align all three rings before the 9-second timer expires.",
   windHoldMessage: "Balance holding. Keep both motors near 65 / 35 to steady the cables through the gusts.",
   windWarningMessage: "Crosswind is building cable sway. Bring the wiper back within 2% of the 65 / 35 balance.",
+  collisionFailureMessages: Object.freeze({
+    "cable-cable": "The swaying haul cables collided. Both motors stopped; restart Level 2 and hold the target balance.",
+    "cable-gondola": "A gondola lost contact with its haul cable. Both motors stopped; restart Level 2 and steady the line.",
+    "gondola-gondola": "The gondolas collided. Both motors stopped; restart Level 2 and hold the target balance.",
+    "gondola-tower": "A gondola struck a tower support. Both motors stopped; restart Level 2 and steady the cables.",
+  }),
   crosswindFailureMessage: "The crosswind drove the cable sway past its safe limit. Restart Level 2 and hold the 65 / 35 motor balance.",
   successMessage: "Level 2 complete. You held the 65 / 35 motor balance against the crosswind and aligned all three coupled gears.",
   timeoutMessage: "The gear window closed before all rings aligned. Restart Level 2 and try the timed run again.",

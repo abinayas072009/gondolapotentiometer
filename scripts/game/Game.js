@@ -1,12 +1,10 @@
+import { CollisionSystem } from "./CollisionSystem.js";
+
 const MIN_VALUE = 0;
 const MAX_VALUE = 100;
 
 function normalizeAngle(angle) {
   return ((angle % 360) + 360) % 360;
-}
-
-function angularDistance(first, second) {
-  return Math.abs(((first - second + 540) % 360) - 180);
 }
 
 export function calculateMotorVoltageSplit(positionPercent, busVoltage) {
@@ -43,6 +41,9 @@ export class Game {
     this.windPhaseSeconds = 0;
     this.crosswindStrength = puzzle.crosswind ? 0.75 : 0;
     this.cableSway = 0;
+    this.collisionSystem = new CollisionSystem();
+    this.collision = null;
+    this.gondolaPositions = { A: 0.13, B: 0.74 };
     return this.getState();
   }
 
@@ -131,7 +132,7 @@ export class Game {
   }
 
   advance(deltaSeconds) {
-    if (this.status !== "rings") {
+    if (this.status === "solved" || this.status === "failed") {
       return this.getState();
     }
     if (!Number.isFinite(deltaSeconds)) {
@@ -142,18 +143,54 @@ export class Game {
     }
 
     const frameSeconds = Math.min(deltaSeconds, 0.1);
+    this.advanceGondolas(frameSeconds);
     const hasTimer = this.puzzle.timeLimitSeconds > 0;
-    if (hasTimer && this.timerStarted) {
+    if (this.status === "rings" && hasTimer && this.timerStarted) {
       this.timerRemaining = Math.max(0, this.timerRemaining - frameSeconds);
     }
 
     const motorsReady = this.puzzle.dualLaneTargets
       ? this.motorEnabled.A && this.motorEnabled.B
       : this.motorEnabled.A || this.motorEnabled.B;
-    if (this.puzzle.crosswind && this.timerStarted) {
+    if (this.puzzle.crosswind && this.status === "rings" && this.timerStarted) {
       this.windPhaseSeconds += frameSeconds;
       this.crosswindStrength = 0.55 + 0.45 * ((Math.sin(this.windPhaseSeconds * 1.35) + 1) / 2);
       this.advanceCableSway(frameSeconds, motorsReady);
+    }
+
+    if (this.puzzle.crosswind) {
+      this.collision = this.collisionSystem.detectSceneCollision({
+        upperCableY: 0.3 + this.cableSway * 0.0004,
+        lowerCableY: 0.38 - this.cableSway * 0.0004,
+        gondolas: {
+          A: {
+            label: "Uphill gondola",
+            cableId: "upper",
+            left: this.gondolaPositions.A,
+            cableY: 0.3 + this.cableSway * 0.0004,
+            drift: this.cableSway * 0.00035,
+          },
+          B: {
+            label: "Return gondola",
+            cableId: "lower",
+            left: this.gondolaPositions.B,
+            cableY: 0.38 - this.cableSway * 0.0004,
+            drift: -this.cableSway * 0.00035,
+          },
+        },
+      });
+      if (this.collision) {
+        this.status = "failed";
+        this.motorEnabled.A = false;
+        this.motorEnabled.B = false;
+        this.message = this.puzzle.collisionFailureMessages[this.collision.type];
+        this.collision = { ...this.collision, message: this.message };
+        return this.getState();
+      }
+    }
+
+    if (this.status !== "rings") {
+      return this.getState();
     }
 
     if (motorsReady && (!hasTimer || this.timerStarted)) {
@@ -201,6 +238,22 @@ export class Game {
     return this.puzzle.balanceTolerancePercent || 0;
   }
 
+  advanceGondolas(deltaSeconds) {
+    const voltageSplit = calculateMotorVoltageSplit(this.value, this.puzzle.busVoltage);
+    const upperSpeed = (1.19 / 12) * (voltageSplit.motorAVoltage / this.puzzle.busVoltage);
+    const lowerSpeed = (1.19 / 12) * (voltageSplit.motorBVoltage / this.puzzle.busVoltage);
+    const trackLength = 1.19;
+
+    if (this.motorEnabled.A && voltageSplit.motorAVoltage > 0) {
+      const progress = this.gondolaPositions.A + 0.09 + upperSpeed * deltaSeconds;
+      this.gondolaPositions.A = -0.09 + (progress % trackLength);
+    }
+    if (this.motorEnabled.B && voltageSplit.motorBVoltage > 0) {
+      const progress = 1.1 - this.gondolaPositions.B + lowerSpeed * deltaSeconds;
+      this.gondolaPositions.B = 1.1 - (progress % trackLength);
+    }
+  }
+
   advanceCableSway(deltaSeconds, motorsReady) {
     const imbalance = Math.max(0, Math.abs(this.value - this.puzzle.targetValue) - this.getBalanceTolerance());
     if (motorsReady && imbalance === 0) {
@@ -236,7 +289,9 @@ export class Game {
       crosswindEnabled: Boolean(this.puzzle.crosswind),
       crosswindStrength: this.crosswindStrength,
       cableSway: this.cableSway,
+      collision: this.collision,
       balanceTolerancePercent: this.getBalanceTolerance(),
+      gondolaPositions: { ...this.gondolaPositions },
       targetValue: this.puzzle.targetValue,
       targetMotorAVoltage: targetVoltageSplit.motorAVoltage,
       targetMotorBVoltage: targetVoltageSplit.motorBVoltage,
@@ -274,10 +329,16 @@ export class Game {
     const unlocked = this.status !== "active";
     return this.puzzle.rings.map((ring) => {
       const currentAngle = normalizeAngle(this.gearAngle * ring.gearRatio);
+      const targetContact = this.collisionSystem.touchesRingTarget(
+        currentAngle,
+        ring.targetAngle,
+        this.puzzle.ringTargetTolerance,
+      );
       return {
         ...ring,
         currentAngle,
-        aligned: unlocked && angularDistance(currentAngle, ring.targetAngle) <= this.puzzle.ringTargetTolerance,
+        targetContact,
+        aligned: unlocked && targetContact,
       };
     });
   }

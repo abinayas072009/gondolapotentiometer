@@ -66,7 +66,9 @@ export class GameUI {
       crosswindEnabled,
       crosswindStrength,
       cableSway,
+      collision,
       balanceTolerancePercent,
+      gondolaPositions,
     } = state;
     const isCalibrationLocked = status !== "active";
     const isSolved = status === "solved";
@@ -74,8 +76,14 @@ export class GameUI {
 
     this.elements.gameScreen.dataset.environment = environment;
     this.elements.scene.dataset.crosswind = String(crosswindEnabled);
+    this.elements.scene.dataset.collision = String(Boolean(collision));
     this.elements.scene.style.setProperty("--crosswind-sway", `${0.25 + (crosswindStrength * 1.25) + (cableSway / 100) * 4}deg`);
     this.elements.scene.style.setProperty("--crosswind-period", `${(3.8 - crosswindStrength * 1.4).toFixed(2)}s`);
+    this.elements.scene.style.setProperty("--crosswind-deflection", `${(cableSway * 0.04).toFixed(2)}%`);
+    this.elements.scene.style.setProperty("--gondola-a-position", `${(gondolaPositions.A * 100).toFixed(2)}%`);
+    this.elements.scene.style.setProperty("--gondola-b-position", `${(gondolaPositions.B * 100).toFixed(2)}%`);
+    this.elements.scene.style.setProperty("--gondola-a-drift", `${(cableSway * 0.035).toFixed(2)}%`);
+    this.elements.scene.style.setProperty("--gondola-b-drift", `${(-cableSway * 0.035).toFixed(2)}%`);
     this.elements.gameScreen.setAttribute("aria-label", `Level ${level}: ${title}`);
     this.elements.stageEyebrow.textContent = eyebrow;
     this.elements.stageTitle.textContent = title;
@@ -177,7 +185,7 @@ export class GameUI {
     this.elements.nextLevelButton.hidden = level !== 1 || !isSolved;
     this.elements.dualLaneBriefing.hidden = !dualLaneTargets;
     if (dualLaneTargets) {
-      this.renderCrosswind(crosswindStrength, cableSway, balanceTolerancePercent, status);
+      this.renderCrosswind(crosswindStrength, cableSway, balanceTolerancePercent, status, collision);
     }
     if (dualLaneTargets) {
       this.renderLaneTargets({
@@ -193,7 +201,7 @@ export class GameUI {
     }
     this.elements.ringPuzzle.hidden = !ringPuzzleEnabled;
     if (ringPuzzleEnabled) {
-      this.renderRingPuzzle(status, rings, alignedRingCount, timerStarted, timerRemaining, timeLimitSeconds, message, cableSway);
+      this.renderRingPuzzle(status, rings, alignedRingCount, timerStarted, timerRemaining, timeLimitSeconds, message, cableSway, collision);
     }
     this.syncMotionLoop(state);
   }
@@ -241,44 +249,44 @@ export class GameUI {
     }
   }
 
-  renderCrosswind(crosswindStrength, cableSway, balanceTolerancePercent, status) {
+  renderCrosswind(crosswindStrength, cableSway, balanceTolerancePercent, status, collision) {
     const swayPercent = Math.round(cableSway);
-    const windFailure = status === "failed" && cableSway >= 100;
-    const condition = status === "failed"
-      ? windFailure
-        ? "Line unstable"
-        : "Timed run expired"
-      : status === "solved"
-        ? "Line steady"
-        : cableSway >= 70
-          ? "Danger · correct balance"
-          : cableSway >= 30
-            ? "Sway rising"
-            : status === "rings"
-              ? "Line steady"
-              : "Gust alert · run pending";
+    let condition = "Gust alert · run pending";
+    let conditionState = "steady";
+    let instructions = "One wiper controls both lanes. Set the paired 65 / 35 targets, verify them, then hold the balance through the 9-second crosswind gear run.";
 
-    this.elements.crosswindState.dataset.state = (cableSway >= 70 && status === "rings") || windFailure
-      ? "danger"
-      : cableSway >= 30 && status === "rings"
-        ? "warning"
-        : "steady";
+    if (collision) {
+      condition = "Collision · motors stopped";
+      conditionState = "danger";
+      instructions = collision.message;
+    } else if (status === "failed") {
+      condition = cableSway >= 100 ? "Line unstable" : "Timed run expired";
+      conditionState = cableSway >= 70 ? "danger" : "steady";
+      instructions = cableSway >= 100
+        ? "Cable sway exceeded its safe limit. Restart the level and maintain the target motor balance during the run."
+        : "Time expired before the gears aligned. Restart the level and maintain the target motor balance.";
+    } else if (status === "solved") {
+      condition = "Line steady";
+      instructions = "Balance held through the crosswind and all three coupled gears are aligned.";
+    } else if (status === "rings") {
+      condition = cableSway >= 70
+        ? "Danger · correct balance"
+        : cableSway >= 30
+          ? "Sway rising"
+          : "Line steady";
+      conditionState = cableSway >= 70 ? "danger" : cableSway >= 30 ? "warning" : "steady";
+      instructions = `Crosswind gusts are pulling the cables. Keep the wiper within ${balanceTolerancePercent}% of target while you align all three gears.`;
+    }
+
+    this.elements.crosswindState.dataset.state = conditionState;
     this.elements.crosswindState.textContent = condition;
     this.elements.crosswindStrength.textContent = `${Math.round(crosswindStrength * 100)}%`;
     this.elements.cableSwayValue.textContent = `${swayPercent}%`;
     this.elements.cableSwayTrack.setAttribute("aria-valuenow", String(swayPercent));
     this.elements.cableSwayTrack.setAttribute("aria-valuetext", condition);
-    this.elements.cableSwayTrack.dataset.state = this.elements.crosswindState.dataset.state;
+    this.elements.cableSwayTrack.dataset.state = conditionState;
     this.elements.cableSwayFill.style.width = `${swayPercent}%`;
-    this.elements.dualLaneInstructions.textContent = status === "rings"
-      ? `Crosswind gusts are pulling the cables. Keep the wiper within ${balanceTolerancePercent}% of target while you align all three gears.`
-      : status === "solved"
-        ? "Balance held through the crosswind and all three coupled gears are aligned."
-        : status === "failed"
-          ? cableSway >= 100
-            ? "Cable sway exceeded its safe limit. Restart the level and maintain the target motor balance during the run."
-            : "Time expired before the gears aligned. Restart the level and maintain the target motor balance."
-          : "One wiper controls both lanes. Set the paired 65 / 35 targets, verify them, then hold the balance through the 9-second crosswind gear run.";
+    this.elements.dualLaneInstructions.textContent = instructions;
   }
 
   renderLaneTargets({ status, value, targetValue, motorAVoltage, motorBVoltage, targetMotorAVoltage, targetMotorBVoltage, balanceTolerancePercent }) {
@@ -339,7 +347,7 @@ export class GameUI {
     elements.toggleButton.textContent = motor.enabled ? `Stop motor ${motorId}` : `Start motor ${motorId}`;
   }
 
-  renderRingPuzzle(status, rings, alignedRingCount, timerStarted, timerRemaining, timeLimitSeconds, message, cableSway) {
+  renderRingPuzzle(status, rings, alignedRingCount, timerStarted, timerRemaining, timeLimitSeconds, message, cableSway, collision) {
     const state = status === "active"
       ? "locked"
       : status === "failed"
@@ -364,7 +372,11 @@ export class GameUI {
       waiting: "Waiting for both lanes",
       active: "Gears turning",
       solved: "All targets aligned",
-      failed: cableSway >= 100 ? "Sway critical" : "Time expired",
+      failed: collision
+        ? "Collision"
+        : cableSway >= 100
+          ? "Sway critical"
+          : "Time expired",
     }[state];
     this.elements.ringPuzzleMessage.textContent = {
       locked: "Balance and verify the motor split to release the coupled gears.",
@@ -425,13 +437,9 @@ export class GameUI {
   }
 
   syncMotionLoop(state) {
-    const motorA = state.motors.A.running ? state.motors.A.commandPercent : 0;
-    const motorB = state.motors.B.running ? state.motors.B.commandPercent : 0;
-    const shouldAdvance = state.status === "rings" && (
-      state.timeLimitSeconds > 0
-        ? state.timerStarted
-        : Math.abs(motorA - motorB) > 0.001
-    );
+    const anyMotorRunning = state.motors.A.running || state.motors.B.running;
+    const shouldAdvance = (state.status === "active" && anyMotorRunning)
+      || (state.status === "rings" && state.timerStarted);
 
     if (!shouldAdvance) {
       if (this.motionFrame !== null) {
