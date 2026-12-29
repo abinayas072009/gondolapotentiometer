@@ -23,6 +23,7 @@ const ui = new GameUI(
     sensorStatus: document.querySelector("#sensor-status"),
     sensorStatusLabel: document.querySelector("#sensor-status-label"),
     consoleState: document.querySelector("#console-state"),
+    scene: document.querySelector(".scene"),
     motors: {
       A: {
         card: document.querySelector("#motor-a-control"),

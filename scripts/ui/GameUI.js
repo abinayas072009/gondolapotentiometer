@@ -89,12 +89,14 @@ export class GameUI {
       stopped: "Stopped",
       "no-power": "No power",
     };
-    const spinDuration = motor.running
-      ? `${(2.4 - (motor.speedPercent / 100) * 1.95).toFixed(2)}s`
-      : "2.4s";
+    const powerRatio = Math.max(motor.speedPercent / 100, 0.15);
+    const cableDuration = motor.running ? `${(12 / powerRatio).toFixed(2)}s` : "12s";
+    const rotorDuration = `${(2.4 - (motor.speedPercent / 100) * 1.95).toFixed(2)}s`;
 
+    this.elements.scene.dataset[`motor${motorId}Running`] = String(motor.running);
+    this.elements.scene.style.setProperty(`--motor-${motorId.toLowerCase()}-duration`, cableDuration);
     elements.card.dataset.running = String(motor.running);
-    elements.card.style.setProperty("--spin-duration", spinDuration);
+    elements.card.style.setProperty("--spin-duration", rotorDuration);
     elements.status.dataset.state = motor.status;
     elements.status.textContent = statusLabels[motor.status];
     elements.rpm.textContent = String(motor.rpm);

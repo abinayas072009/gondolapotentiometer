@@ -65,8 +65,8 @@
         <h2 id="instructions-title">Before the line moves</h2>
         <ol class="instruction-list">
           <li><span>01</span> Read the reference note and inspect the sensor output.</li>
-          <li><span>02</span> Use <kbd>−</kbd> and <kbd>+</kbd> to calibrate the sheave position.</li>
-          <li><span>03</span> Run a test. Watch the signal—and listen for what answers.</li>
+          <li><span>02</span> Move the wiper slider to split voltage between uphill Motor A and return Motor B.</li>
+          <li><span>03</span> Start either motor to move its cable and cabin. Balance the outputs, then run a test.</li>
         </ol>
         <p class="dialog-warning">A steady reading does not always mean the line is safe.</p>
         <button class="button button--primary dialog-continue" id="instructions-continue" type="button">Understood</button>
@@ -90,8 +90,8 @@
               <div class="scene__ridge scene__ridge--middle"></div>
               <div class="scene__ridge scene__ridge--near"></div>
               <div class="scene__mist"></div>
-              <div class="scene__cable scene__cable--upper"></div>
-              <div class="scene__cable scene__cable--lower"></div>
+              <div class="scene__cable scene__cable--upper scene__cable--motor-a"></div>
+              <div class="scene__cable scene__cable--lower scene__cable--motor-b"></div>
               <div class="scene__tower scene__tower--left">
                 <span class="scene__tower-leg"></span>
                 <span class="scene__tower-leg"></span>
@@ -104,7 +104,7 @@
                 <span class="scene__tower-crossarm"></span>
                 <span class="scene__sheaves"><i></i><i></i><i></i></span>
               </div>
-              <div class="scene__cabin scene__cabin--far">
+              <div class="scene__cabin scene__cabin--far scene__cabin--motor-a">
                 <span class="scene__hanger"></span>
                 <span class="scene__cabin-body"><i></i></span>
               </div>
@@ -112,7 +112,7 @@
                 <span class="scene__hanger"></span>
                 <span class="scene__cabin-body"><i></i></span>
               </div>
-              <div class="scene__cabin scene__cabin--near">
+              <div class="scene__cabin scene__cabin--near scene__cabin--motor-b">
                 <span class="scene__hanger"></span>
                 <span class="scene__cabin-body"><i></i></span>
               </div>

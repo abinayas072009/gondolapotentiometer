@@ -179,7 +179,14 @@ h1 span {
   width: 106%;
   height: 2px;
   border-top: 1px solid rgb(187 192 177 / 78%);
-  background: rgb(35 42 37 / 75%);
+  background-color: rgb(35 42 37 / 75%);
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgb(35 42 37 / 92%) 0 8px,
+    rgb(177 183 166 / 74%) 9px 10px,
+    rgb(35 42 37 / 92%) 11px 26px
+  );
+  background-size: 52px 2px;
   box-shadow: 0 2px 6px rgb(0 0 0 / 75%);
   transform: rotate(-3deg);
 }
@@ -193,6 +200,30 @@ h1 span {
   height: 1px;
   opacity: 0.67;
   transform: rotate(-2.2deg);
+}
+
+.scene[data-motor-a-running="true"] .scene__cable--motor-a {
+  animation: cable-haul var(--motor-a-duration, 10s) linear infinite;
+}
+
+.scene[data-motor-b-running="true"] .scene__cable--motor-b {
+  animation: cable-haul-reverse var(--motor-b-duration, 10s) linear infinite;
+}
+
+.scene[data-motor-a-running="true"] .scene__cabin--motor-a {
+  animation: cabin-haul-uphill var(--motor-a-duration, 10s) linear infinite;
+}
+
+.scene[data-motor-b-running="true"] .scene__cabin--motor-b {
+  animation: cabin-haul-return var(--motor-b-duration, 10s) linear infinite;
+}
+
+.scene[data-motor-a-running="true"] .scene__motor span {
+  animation: motor-spin var(--motor-a-duration, 12s) linear infinite;
+}
+
+.scene[data-motor-b-running="true"] .scene__motor span {
+  animation: motor-spin-reverse var(--motor-b-duration, 12s) linear infinite;
 }
 
 .scene__tower {
@@ -1126,7 +1157,13 @@ h2 {
 
 @media (prefers-reduced-motion: reduce) {
   .scene__mist,
-  .motor-control-card[data-running="true"] .motor-rotor i {
+  .motor-control-card[data-running="true"] .motor-rotor i,
+  .scene[data-motor-a-running="true"] .scene__cable--motor-a,
+  .scene[data-motor-b-running="true"] .scene__cable--motor-b,
+  .scene[data-motor-a-running="true"] .scene__cabin--motor-a,
+  .scene[data-motor-b-running="true"] .scene__cabin--motor-b,
+  .scene[data-motor-a-running="true"] .scene__motor span,
+  .scene[data-motor-b-running="true"] .scene__motor span {
     animation: none;
   }
 }
@@ -1806,5 +1843,43 @@ kbd {
 @keyframes motor-spin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+@keyframes motor-spin-reverse {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes cable-haul {
+  to {
+    background-position-x: 52px;
+  }
+}
+
+@keyframes cable-haul-reverse {
+  to {
+    background-position-x: -52px;
+  }
+}
+
+@keyframes cabin-haul-uphill {
+  from {
+    left: -9%;
+  }
+
+  to {
+    left: 110%;
+  }
+}
+
+@keyframes cabin-haul-return {
+  from {
+    left: 110%;
+  }
+
+  to {
+    left: -9%;
   }
 }
