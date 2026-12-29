@@ -16,6 +16,7 @@ const ui = new GameUI(
     levelNumber: document.querySelector("#level-number"),
     levelCount: document.querySelector(".level-count__total"),
     location: document.querySelector("#level-location"),
+    levelObjective: document.querySelector("#level-objective"),
     motorAStatus: document.querySelector("#motor-a-status"),
     motorAState: document.querySelector("#motor-a-state"),
     motorBStatus: document.querySelector("#motor-b-status"),
@@ -24,6 +25,38 @@ const ui = new GameUI(
     sensorStatusLabel: document.querySelector("#sensor-status-label"),
     consoleState: document.querySelector("#console-state"),
     scene: document.querySelector(".scene"),
+    ringPuzzle: document.querySelector("#ring-puzzle"),
+    ringPuzzleState: document.querySelector("#ring-puzzle-state"),
+    ringPuzzleMessage: document.querySelector("#ring-puzzle-message"),
+    ringProgressLabel: document.querySelector("#ring-progress-label"),
+    ringProgress: document.querySelector("#ring-progress"),
+    ringProgressFill: document.querySelector("#ring-progress-fill"),
+    rings: [
+      {
+        card: document.querySelector("#ring-one-card"),
+        dial: document.querySelector("#ring-one-dial"),
+        needle: document.querySelector("#ring-one-dial .gear-ring__needle"),
+        current: document.querySelector("#ring-one-current"),
+        target: document.querySelector("#ring-one-target"),
+        status: document.querySelector("#ring-one-state"),
+      },
+      {
+        card: document.querySelector("#ring-two-card"),
+        dial: document.querySelector("#ring-two-dial"),
+        needle: document.querySelector("#ring-two-dial .gear-ring__needle"),
+        current: document.querySelector("#ring-two-current"),
+        target: document.querySelector("#ring-two-target"),
+        status: document.querySelector("#ring-two-state"),
+      },
+      {
+        card: document.querySelector("#ring-three-card"),
+        dial: document.querySelector("#ring-three-dial"),
+        needle: document.querySelector("#ring-three-dial .gear-ring__needle"),
+        current: document.querySelector("#ring-three-current"),
+        target: document.querySelector("#ring-three-target"),
+        status: document.querySelector("#ring-three-state"),
+      },
+    ],
     motors: {
       A: {
         card: document.querySelector("#motor-a-control"),
@@ -50,6 +83,7 @@ const ui = new GameUI(
   {
     onAdjust: (value) => ui.render(game.setValue(value)),
     onMotorToggle: (motorId, running) => ui.render(game.setMotorRunning(motorId, running)),
+    onAdvance: (deltaSeconds) => game.advance(deltaSeconds),
     onTest: () => ui.render(game.runTest()),
   },
 );

@@ -9,5 +9,12 @@ export const openingPuzzle = Object.freeze({
   sensorReferenceVoltage: 5,
   sheaveAngleMax: 270,
   maxMotorRPM: 900,
+  maxGearDegreesPerSecond: 24,
+  ringTargetTolerance: 5,
+  rings: Object.freeze([
+    Object.freeze({ id: "one", label: "Ring 01", gearRatio: 1, ratioLabel: "1:1", targetAngle: 90 }),
+    Object.freeze({ id: "two", label: "Ring 02", gearRatio: -2, ratioLabel: "2:1 reverse", targetAngle: 180 }),
+    Object.freeze({ id: "three", label: "Ring 03", gearRatio: 3, ratioLabel: "3:1", targetAngle: 270 }),
+  ]),
   clue: "The reference card marks 60%. Move the sheave wiper to split the bus 60 / 40, then test the line.",
 });

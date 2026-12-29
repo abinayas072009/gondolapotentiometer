@@ -15,6 +15,8 @@ export class GameUI {
     this.elements.testButton.addEventListener("click", () => {
       this.actions.onTest();
     });
+    this.motionFrame = null;
+    this.lastFrameTime = null;
   }
 
   render(state) {
@@ -34,7 +36,10 @@ export class GameUI {
       level,
       levelCount,
       location,
+      rings,
+      alignedRingCount,
     } = state;
+    const isCalibrationLocked = status !== "active";
     const isSolved = status === "solved";
 
     this.elements.slider.value = String(value);
@@ -49,8 +54,8 @@ export class GameUI {
     this.elements.levelCount.textContent = `/ ${String(levelCount).padStart(2, "0")}`;
     this.elements.location.textContent = location;
     this.elements.message.textContent = message;
-    this.renderMotor(this.elements.motors.A, motors.A, "A");
-    this.renderMotor(this.elements.motors.B, motors.B, "B");
+    this.renderMotor(this.elements.motors.A, motors.A, "A", isSolved);
+    this.renderMotor(this.elements.motors.B, motors.B, "B", isSolved);
     this.elements.motorAStatus.dataset.state = motorAState;
     this.elements.motorAState.textContent = {
       low: "Low",
@@ -69,21 +74,31 @@ export class GameUI {
       "in-range": "Within range",
       calibrated: "Calibrated",
     }[alignmentState];
-    this.elements.consoleState.dataset.state = isSolved
+    this.elements.consoleState.dataset.state = status !== "active"
       ? "ready"
       : alignmentState === "in-range"
         ? "warning"
         : "fault";
-    this.elements.consoleState.textContent = isSolved
+    this.elements.consoleState.textContent = status === "rings"
       ? "Split verified"
-      : alignmentState === "in-range"
-        ? "In target band"
-        : "Bus imbalance";
-    this.elements.slider.disabled = isSolved;
-    this.elements.testButton.disabled = isSolved;
+      : isSolved
+        ? "Targets aligned"
+        : alignmentState === "in-range"
+          ? "In target band"
+          : "Bus imbalance";
+    this.elements.slider.disabled = isCalibrationLocked;
+    this.elements.testButton.disabled = isCalibrationLocked;
+    this.elements.testButton.textContent = isCalibrationLocked ? "Split locked" : "Run calibration test";
+    this.elements.levelObjective.textContent = status === "active"
+      ? "Balance the motor split at 60 / 40"
+      : isSolved
+        ? "All coupled ring targets aligned"
+        : "Align all three coupled rings";
+    this.renderRingPuzzle(status, rings, alignedRingCount);
+    this.syncMotionLoop(state);
   }
 
-  renderMotor(elements, motor, motorId) {
+  renderMotor(elements, motor, motorId, isSolved) {
     const statusLabels = {
       running: "Running",
       stopped: "Stopped",
@@ -104,7 +119,71 @@ export class GameUI {
     elements.speedFill.style.width = `${motor.speedPercent}%`;
     elements.speedTrack.setAttribute("aria-valuenow", String(motor.rpm));
     elements.toggleButton.setAttribute("aria-pressed", String(motor.enabled));
-    elements.toggleButton.disabled = !motor.enabled && motor.voltage <= 0;
+    elements.toggleButton.disabled = isSolved || (!motor.enabled && motor.voltage <= 0);
     elements.toggleButton.textContent = motor.enabled ? `Stop motor ${motorId}` : `Start motor ${motorId}`;
+  }
+
+  renderRingPuzzle(status, rings, alignedRingCount) {
+    const state = status === "active" ? "locked" : status === "solved" ? "solved" : "active";
+    this.elements.ringPuzzle.dataset.state = state;
+    this.elements.ringPuzzleState.textContent = {
+      locked: "Locked",
+      active: "Gears turning",
+      solved: "All targets aligned",
+    }[state];
+    this.elements.ringPuzzleMessage.textContent = {
+      locked: "Balance and verify the motor split to release the coupled gears.",
+      active: "Start a motor to turn the train. Motor B reverses it; stop when all target ticks line up.",
+      solved: "All ring targets aligned. The motor controls have shut down.",
+    }[state];
+    this.elements.ringProgressLabel.textContent = `${alignedRingCount} / ${rings.length} targets aligned`;
+    this.elements.ringProgress.setAttribute("aria-valuemax", String(rings.length));
+    this.elements.ringProgress.setAttribute("aria-valuenow", String(alignedRingCount));
+    this.elements.ringProgressFill.style.width = `${(alignedRingCount / rings.length) * 100}%`;
+
+    rings.forEach((ring, index) => {
+      const elements = this.elements.rings[index];
+      const ringState = state === "locked" ? "locked" : ring.aligned ? "aligned" : "active";
+      elements.card.dataset.state = ringState;
+      elements.dial.style.setProperty("--ring-angle", `${ring.currentAngle}deg`);
+      elements.needle.style.setProperty("--ring-angle", `${ring.currentAngle}deg`);
+      elements.current.textContent = `${String(Math.round(ring.currentAngle)).padStart(3, "0")}°`;
+      elements.target.textContent = `${String(ring.targetAngle).padStart(3, "0")}°`;
+      elements.status.textContent = ringState === "locked"
+        ? "Locked"
+        : ringState === "aligned"
+          ? "Target reached"
+          : "Aligning";
+    });
+  }
+
+  syncMotionLoop(state) {
+    const motorA = state.motors.A.running ? state.motors.A.commandPercent : 0;
+    const motorB = state.motors.B.running ? state.motors.B.commandPercent : 0;
+    const shouldAdvance = state.status === "rings" && Math.abs(motorA - motorB) > 0.001;
+
+    if (!shouldAdvance) {
+      if (this.motionFrame !== null) {
+        cancelAnimationFrame(this.motionFrame);
+        this.motionFrame = null;
+      }
+      this.lastFrameTime = null;
+      return;
+    }
+
+    if (this.motionFrame === null) {
+      this.motionFrame = requestAnimationFrame((timestamp) => this.advanceMotion(timestamp));
+    }
+  }
+
+  advanceMotion(timestamp) {
+    this.motionFrame = null;
+    if (this.lastFrameTime === null) {
+      this.lastFrameTime = timestamp;
+    }
+
+    const deltaSeconds = Math.min((timestamp - this.lastFrameTime) / 1000, 0.1);
+    this.lastFrameTime = timestamp;
+    this.render(this.actions.onAdvance(deltaSeconds));
   }
 }

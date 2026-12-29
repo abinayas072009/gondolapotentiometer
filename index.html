@@ -65,8 +65,8 @@
         <h2 id="instructions-title">Before the line moves</h2>
         <ol class="instruction-list">
           <li><span>01</span> Read the reference note and inspect the sensor output.</li>
-          <li><span>02</span> Move the wiper slider to split voltage between uphill Motor A and return Motor B.</li>
-          <li><span>03</span> Start either motor to move its cable and cabin. Balance the outputs, then run a test.</li>
+          <li><span>02</span> Set the wiper to 60 / 40 and run the calibration test to unlock the gears.</li>
+          <li><span>03</span> Start a motor to turn the coupled gear train. Stop when every ring reaches its target.</li>
         </ol>
         <p class="dialog-warning">A steady reading does not always mean the line is safe.</p>
         <button class="button button--primary dialog-continue" id="instructions-continue" type="button">Understood</button>
@@ -144,7 +144,7 @@
             </div>
             <div class="level-objective">
               <span class="eyebrow">Objective</span>
-              <p>Balance the motor split at <strong>60 / 40</strong></p>
+              <p id="level-objective">Balance the motor split at <strong>60 / 40</strong></p>
             </div>
           </section>
 
@@ -267,6 +267,73 @@
             <div class="console-actions">
               <p class="console-footnote">Run each motor independently. Its speed follows the live voltage share from the sheave wiper.</p>
               <button class="button button--primary" id="test-button" type="button">Run calibration test</button>
+            </div>
+          </section>
+
+          <section class="ring-puzzle" id="ring-puzzle" data-state="locked" aria-labelledby="ring-puzzle-title">
+            <header class="ring-puzzle__heading">
+              <div>
+                <p class="eyebrow">Secondary lock · Coupled gear train</p>
+                <h2 id="ring-puzzle-title">Align the three rings</h2>
+              </div>
+              <span class="ring-puzzle__state" id="ring-puzzle-state">Locked</span>
+            </header>
+            <p class="ring-puzzle__message" id="ring-puzzle-message">Balance and verify the motor split to release the coupled gears.</p>
+            <div class="ring-grid">
+              <article class="ring-card" id="ring-one-card" data-state="locked" aria-labelledby="ring-one-title">
+                <div class="gear-ring" id="ring-one-dial" aria-hidden="true">
+                  <span class="gear-ring__rotor"></span>
+                  <span class="gear-ring__target" style="--target-angle: 90deg"></span>
+                  <span class="gear-ring__needle" style="--ring-angle: 0deg"></span>
+                  <span class="gear-ring__hub">01</span>
+                </div>
+                <h3 id="ring-one-title">Ring One</h3>
+                <div class="ring-card__angles">
+                  <span>Position <output id="ring-one-current">000°</output></span>
+                  <span>Target <strong id="ring-one-target">090°</strong></span>
+                </div>
+                <span class="ring-card__ratio">Gear ratio · 1:1</span>
+                <span class="ring-card__state" id="ring-one-state">Locked</span>
+              </article>
+
+              <article class="ring-card" id="ring-two-card" data-state="locked" aria-labelledby="ring-two-title">
+                <div class="gear-ring" id="ring-two-dial" aria-hidden="true">
+                  <span class="gear-ring__rotor"></span>
+                  <span class="gear-ring__target" style="--target-angle: 180deg"></span>
+                  <span class="gear-ring__needle" style="--ring-angle: 0deg"></span>
+                  <span class="gear-ring__hub">02</span>
+                </div>
+                <h3 id="ring-two-title">Ring Two</h3>
+                <div class="ring-card__angles">
+                  <span>Position <output id="ring-two-current">000°</output></span>
+                  <span>Target <strong id="ring-two-target">180°</strong></span>
+                </div>
+                <span class="ring-card__ratio">Gear ratio · 2:1 reverse</span>
+                <span class="ring-card__state" id="ring-two-state">Locked</span>
+              </article>
+
+              <article class="ring-card" id="ring-three-card" data-state="locked" aria-labelledby="ring-three-title">
+                <div class="gear-ring" id="ring-three-dial" aria-hidden="true">
+                  <span class="gear-ring__rotor"></span>
+                  <span class="gear-ring__target" style="--target-angle: 270deg"></span>
+                  <span class="gear-ring__needle" style="--ring-angle: 0deg"></span>
+                  <span class="gear-ring__hub">03</span>
+                </div>
+                <h3 id="ring-three-title">Ring Three</h3>
+                <div class="ring-card__angles">
+                  <span>Position <output id="ring-three-current">000°</output></span>
+                  <span>Target <strong id="ring-three-target">270°</strong></span>
+                </div>
+                <span class="ring-card__ratio">Gear ratio · 3:1</span>
+                <span class="ring-card__state" id="ring-three-state">Locked</span>
+              </article>
+            </div>
+            <div class="ring-puzzle__footer">
+              <span id="ring-progress-label">0 / 3 targets aligned</span>
+              <div class="ring-progress" role="progressbar" aria-label="Ring targets aligned" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0" id="ring-progress">
+                <span id="ring-progress-fill"></span>
+              </div>
+              <p>Motor A turns the train forward. Motor B reverses it. Both change every coupled ring by its gear ratio.</p>
             </div>
           </section>
 

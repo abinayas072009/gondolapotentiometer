@@ -1,6 +1,14 @@
 const MIN_VALUE = 0;
 const MAX_VALUE = 100;
 
+function normalizeAngle(angle) {
+  return ((angle % 360) + 360) % 360;
+}
+
+function angularDistance(first, second) {
+  return Math.abs(((first - second + 540) % 360) - 180);
+}
+
 export function calculateMotorVoltageSplit(positionPercent, busVoltage) {
   if (!Number.isFinite(positionPercent) || !Number.isFinite(busVoltage)) {
     throw new TypeError("Potentiometer position and bus voltage must be finite numbers.");
@@ -27,6 +35,7 @@ export class Game {
       A: false,
       B: false,
     };
+    this.gearAngle = 0;
   }
 
   adjust(amount) {
@@ -58,6 +67,9 @@ export class Game {
     if (typeof running !== "boolean") {
       throw new TypeError("Motor running state must be a boolean.");
     }
+    if (this.status === "solved" && running) {
+      throw new RangeError("The coupled gear puzzle is already complete.");
+    }
 
     const voltageSplit = calculateMotorVoltageSplit(this.value, this.puzzle.busVoltage);
     const motorVoltage = motorId === "A" ? voltageSplit.motorAVoltage : voltageSplit.motorBVoltage;
@@ -76,12 +88,39 @@ export class Game {
 
     const difference = Math.abs(this.value - this.puzzle.targetValue);
     if (difference <= this.puzzle.tolerance) {
-      this.status = "solved";
-      this.message = "The 60 / 40 split holds. The cable steadies. Something knocks once from above the cabin.";
+      this.status = "rings";
+      this.message = "The 60 / 40 split holds. The coupled gears unlock. Start a motor and align all three target rings.";
     } else {
       this.message = this.value < this.puzzle.targetValue
         ? "Motor A is underfed and Motor B is pulling harder. The cable shudders under the uneven split."
         : "Motor A is drawing too much voltage. Motor B's return channel is fading.";
+    }
+
+    return this.getState();
+  }
+
+  advance(deltaSeconds) {
+    if (this.status !== "rings") {
+      return this.getState();
+    }
+    if (!Number.isFinite(deltaSeconds)) {
+      throw new TypeError("Gear simulation time must be a finite number.");
+    }
+    if (deltaSeconds < 0) {
+      throw new RangeError("Gear simulation time cannot be negative.");
+    }
+
+    const voltageSplit = calculateMotorVoltageSplit(this.value, this.puzzle.busVoltage);
+    const motorAShare = this.motorEnabled.A ? voltageSplit.motorAVoltage / this.puzzle.busVoltage : 0;
+    const motorBShare = this.motorEnabled.B ? voltageSplit.motorBVoltage / this.puzzle.busVoltage : 0;
+    const gearSpeed = (motorAShare - motorBShare) * this.puzzle.maxGearDegreesPerSecond;
+    this.gearAngle = normalizeAngle(this.gearAngle + gearSpeed * Math.min(deltaSeconds, 0.1));
+
+    if (this.getRingStates().every((ring) => ring.aligned)) {
+      this.status = "solved";
+      this.motorEnabled.A = false;
+      this.motorEnabled.B = false;
+      this.message = "All three gear rings hit their marks. The motors cut out. Something answers from the far station.";
     }
 
     return this.getState();
@@ -95,6 +134,7 @@ export class Game {
     const motorB = this.getMotorTelemetry(voltageSplit.motorBVoltage, this.motorEnabled.B);
     const motorAState = isAligned ? "balanced" : this.value < this.puzzle.targetValue ? "low" : "high";
     const motorBState = isAligned ? "balanced" : this.value < this.puzzle.targetValue ? "high" : "low";
+    const rings = this.getRingStates();
 
     return {
       value: this.value,
@@ -110,11 +150,26 @@ export class Game {
       },
       motorAState,
       motorBState,
-      alignmentState: this.status === "solved" ? "calibrated" : isAligned ? "in-range" : "fault",
+      alignmentState: this.status !== "active" ? "calibrated" : isAligned ? "in-range" : "fault",
+      gearAngle: this.gearAngle,
+      rings,
+      alignedRingCount: rings.filter((ring) => ring.aligned).length,
       level: this.puzzle.level,
       levelCount: this.puzzle.levelCount,
       location: this.puzzle.location,
     };
+  }
+
+  getRingStates() {
+    const unlocked = this.status !== "active";
+    return this.puzzle.rings.map((ring) => {
+      const currentAngle = normalizeAngle(this.gearAngle * ring.gearRatio);
+      return {
+        ...ring,
+        currentAngle,
+        aligned: unlocked && angularDistance(currentAngle, ring.targetAngle) <= this.puzzle.ringTargetTolerance,
+      };
+    });
   }
 
   getMotorTelemetry(voltage, enabled) {
