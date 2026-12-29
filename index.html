@@ -64,25 +64,25 @@
         <p class="eyebrow">Operator's handbook</p>
         <h2 id="instructions-title">Before the line moves</h2>
         <ol class="instruction-list">
-          <li><span>01</span> Read the reference note and inspect the sensor output.</li>
-          <li><span>02</span> Set the wiper to 60 / 40 and run the calibration test to unlock the gears.</li>
-          <li><span>03</span> Start a motor to turn the coupled gear train. Stop when every ring reaches its target.</li>
+          <li><span>01</span> Move the wiper to divide the shared 24 V supply between both motors.</li>
+          <li><span>02</span> At 60%, Motor A receives 14.40 V and Motor B receives 9.60 V.</li>
+          <li><span>03</span> Confirm the readings add up to 24 V, then run the calibration test.</li>
         </ol>
-        <p class="dialog-warning">A steady reading does not always mean the line is safe.</p>
+        <p class="dialog-warning">Take your time. The live readings will change as you move the wiper.</p>
         <button class="button button--primary dialog-continue" id="instructions-continue" type="button">Understood</button>
       </dialog>
 
-      <section class="game-screen" id="game-screen" hidden aria-label="Maintenance puzzle">
+      <section class="game-screen" id="game-screen" data-environment="calm" hidden aria-label="Level 1 voltage-balancing lesson">
         <div class="game-shell">
           <header class="masthead">
             <div>
-              <p class="eyebrow">High Alpine Tramway · Service Log 04</p>
-              <h2>Maintenance terminal</h2>
+              <p class="eyebrow">High Alpine Tramway · Training run</p>
+              <h2>North ridge calibration</h2>
             </div>
             <button class="return-button" id="return-button" type="button">← Main menu</button>
           </header>
 
-          <section class="scene" aria-label="Night view across the mountain tramway">
+          <section class="scene" aria-label="Calm morning view across the mountain tramway">
             <div class="scene__sky" aria-hidden="true">
               <div class="scene__stars"></div>
               <div class="scene__moon"></div>
@@ -146,6 +146,40 @@
               <span class="eyebrow">Objective</span>
               <p id="level-objective">Balance the motor split at <strong>60 / 40</strong></p>
             </div>
+          </section>
+
+          <section class="lesson-guide" id="lesson-guide" aria-labelledby="lesson-title">
+            <header class="lesson-guide__heading">
+              <div>
+                <p class="eyebrow">Guided starter stage</p>
+                <h2 id="lesson-title">Your first voltage balance</h2>
+              </div>
+              <span class="lesson-guide__step" id="lesson-step-label">Step 1 of 3</span>
+            </header>
+            <p class="lesson-guide__prompt" id="lesson-prompt" aria-live="polite">
+              Both motors share a 24 V supply. Move the wiper toward 60%: Motor A will receive 14.40 V and Motor B will receive the remaining 9.60 V.
+            </p>
+            <ol class="lesson-steps" aria-label="Lesson steps">
+              <li id="lesson-step-1" data-state="current" aria-current="step">
+                <span class="lesson-step__number">01</span>
+                <span class="lesson-step__copy"><strong>Watch the split</strong><small>One shared 24 V supply</small></span>
+                <span class="lesson-step__status" id="lesson-step-1-status">Now</span>
+              </li>
+              <li id="lesson-step-2" data-state="upcoming">
+                <span class="lesson-step__number">02</span>
+                <span class="lesson-step__copy"><strong>Set the wiper to 60%</strong><small>14.40 V to A · 9.60 V to B</small></span>
+                <span class="lesson-step__status" id="lesson-step-2-status">Next</span>
+              </li>
+              <li id="lesson-step-3" data-state="upcoming">
+                <span class="lesson-step__number">03</span>
+                <span class="lesson-step__copy"><strong>Confirm the balance</strong><small>Check that both readings total 24 V</small></span>
+                <span class="lesson-step__status" id="lesson-step-3-status">Next</span>
+              </li>
+            </ol>
+            <div class="lesson-progress" role="progressbar" aria-label="Lesson progress" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0" id="lesson-progress">
+              <span id="lesson-progress-fill"></span>
+            </div>
+            <p class="lesson-guide__progress" id="lesson-progress-label">0 of 3 steps complete</p>
           </section>
 
           <section class="operator-console" aria-labelledby="panel-title">
@@ -338,8 +372,8 @@
           </section>
 
           <footer class="footer">
-            <span>Night shift · 02:17 AM</span>
-            <span>Wind warning: severe</span>
+            <span>Morning run · Clear skies</span>
+            <span>North ridge · Light breeze</span>
           </footer>
         </div>
       </section>

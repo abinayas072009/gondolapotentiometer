@@ -482,6 +482,78 @@ h1 span {
   box-shadow: 0 0 10px 3px rgb(176 101 67 / 45%);
 }
 
+.game-screen[data-environment="calm"] .scene {
+  border-color: #66745f;
+  background:
+    radial-gradient(ellipse at 76% 18%, rgb(255 235 173 / 72%), transparent 17%),
+    linear-gradient(180deg, #a9c8c0 0%, #c8d8c6 48%, #94b09a 100%);
+}
+
+.game-screen[data-environment="calm"] .scene::before {
+  background:
+    linear-gradient(90deg, rgb(29 51 39 / 8%), transparent 30%, transparent 72%, rgb(29 51 39 / 10%)),
+    linear-gradient(0deg, rgb(25 44 31 / 18%), transparent 42%, rgb(255 247 218 / 8%));
+}
+
+.game-screen[data-environment="calm"] .scene::after {
+  opacity: 0.035;
+}
+
+.game-screen[data-environment="calm"] .scene__stars {
+  display: none;
+}
+
+.game-screen[data-environment="calm"] .scene__moon {
+  top: 9%;
+  right: 16%;
+  background: radial-gradient(circle, #fff5d5 0 28%, rgb(255 235 179 / 56%) 48%, transparent 74%);
+  filter: none;
+  opacity: 0.95;
+}
+
+.game-screen[data-environment="calm"] .scene__ridge--distant {
+  background: linear-gradient(145deg, #839b91, #6e8d80 62%, #668575);
+  opacity: 0.62;
+}
+
+.game-screen[data-environment="calm"] .scene__ridge--middle {
+  background: linear-gradient(155deg, #68866e, #476b57 74%);
+  opacity: 0.78;
+}
+
+.game-screen[data-environment="calm"] .scene__ridge--near {
+  background: linear-gradient(160deg, #54745a, #355442 70%);
+}
+
+.game-screen[data-environment="calm"] .scene__mist {
+  background: linear-gradient(180deg, transparent, rgb(242 246 223 / 27%), transparent);
+  filter: blur(20px);
+  opacity: 0.62;
+  animation-duration: 30s;
+}
+
+.game-screen[data-environment="calm"] .scene__cable {
+  border-top-color: rgb(51 64 54 / 78%);
+  background-color: rgb(62 77 63 / 68%);
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgb(62 77 63 / 88%) 0 8px,
+    rgb(227 227 199 / 78%) 9px 10px,
+    rgb(62 77 63 / 88%) 11px 26px
+  );
+  box-shadow: 0 2px 6px rgb(29 48 34 / 35%);
+}
+
+.game-screen[data-environment="calm"] .scene__caption {
+  color: #f0f3e7;
+  text-shadow: 0 1px 5px rgb(24 42 29 / 85%);
+}
+
+.game-screen[data-environment="calm"] .scene__station-light {
+  background: #f2d28f;
+  box-shadow: 0 0 9px 2px rgb(242 210 143 / 48%);
+}
+
 .scene__caption {
   position: absolute;
   z-index: 10;
@@ -588,6 +660,148 @@ h2 {
 
 .level-objective strong {
   color: #e4d2ae;
+}
+
+.lesson-guide {
+  margin-top: 12px;
+  padding: clamp(18px, 3vw, 24px);
+  border: 1px solid #485b48;
+  background:
+    radial-gradient(ellipse at 0% 0%, rgb(125 157 113 / 12%), transparent 50%),
+    linear-gradient(145deg, #202a21, #19211b 78%);
+  box-shadow: 0 14px 36px rgb(0 0 0 / 14%);
+}
+
+.lesson-guide__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #3c493b;
+}
+
+.lesson-guide__heading .eyebrow {
+  margin-bottom: 4px;
+  color: #a9c393;
+}
+
+.lesson-guide__heading h2 {
+  margin: 0;
+  color: #e3e7d8;
+  font-family: Georgia, serif;
+  font-size: 1.28rem;
+  font-weight: 400;
+}
+
+.lesson-guide__step {
+  flex: 0 0 auto;
+  color: #c4cfb5;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.lesson-guide__prompt {
+  min-height: 2.8em;
+  margin: 13px 0;
+  color: #d3dacb;
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+
+.lesson-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lesson-steps li {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  align-items: center;
+  gap: 5px 8px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid #3a4639;
+  background: rgb(13 20 15 / 34%);
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.lesson-steps li[data-state="current"] {
+  border-color: #82996e;
+  background: rgb(92 117 75 / 16%);
+}
+
+.lesson-steps li[data-state="complete"] {
+  border-color: #536b4b;
+}
+
+.lesson-step__number {
+  grid-row: span 2;
+  color: #a6be91;
+  font-family: Georgia, serif;
+  font-size: 1.05rem;
+}
+
+.lesson-step__copy {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+.lesson-step__copy strong {
+  overflow: hidden;
+  color: #e0e4d8;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lesson-step__copy small {
+  color: #aab4a2;
+  font-size: 0.61rem;
+  line-height: 1.35;
+}
+
+.lesson-step__status {
+  grid-column: 2;
+  color: #93a987;
+  font-size: 0.56rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.lesson-steps li[data-state="upcoming"] .lesson-step__number,
+.lesson-steps li[data-state="upcoming"] .lesson-step__status {
+  color: #788374;
+}
+
+.lesson-progress {
+  height: 5px;
+  margin-top: 13px;
+  overflow: hidden;
+  border: 1px solid #43513e;
+  background: #101711;
+}
+
+.lesson-progress span {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: #a5c28d;
+  transition: width 180ms ease-out;
+}
+
+.lesson-guide__progress {
+  margin: 6px 0 0;
+  color: #a4af9b;
+  font-size: 0.61rem;
+  text-align: right;
 }
 
 .operator-console {
@@ -2069,6 +2283,10 @@ kbd {
   .console-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;
+  }
+
+  .lesson-steps {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .ring-grid {

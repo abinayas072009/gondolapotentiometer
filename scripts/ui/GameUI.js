@@ -36,6 +36,9 @@ export class GameUI {
       level,
       levelCount,
       location,
+      hasAdjusted,
+      ringPuzzleEnabled,
+      targetValue,
       rings,
       alignedRingCount,
     } = state;
@@ -82,20 +85,85 @@ export class GameUI {
     this.elements.consoleState.textContent = status === "rings"
       ? "Split verified"
       : isSolved
-        ? "Targets aligned"
+        ? ringPuzzleEnabled
+          ? "Targets aligned"
+          : "Calibration complete"
         : alignmentState === "in-range"
           ? "In target band"
           : "Bus imbalance";
     this.elements.slider.disabled = isCalibrationLocked;
     this.elements.testButton.disabled = isCalibrationLocked;
-    this.elements.testButton.textContent = isCalibrationLocked ? "Split locked" : "Run calibration test";
+    this.elements.testButton.textContent = isSolved
+      ? "Lesson complete"
+      : isCalibrationLocked
+        ? "Split locked"
+        : "Confirm the 60 / 40 split";
     this.elements.levelObjective.textContent = status === "active"
-      ? "Balance the motor split at 60 / 40"
+      ? `Set Motor A to ${targetValue}% and Motor B to ${100 - targetValue}%`
       : isSolved
-        ? "All coupled ring targets aligned"
+        ? ringPuzzleEnabled
+          ? "All coupled ring targets aligned"
+          : "Voltage balanced · Level 1 complete"
         : "Align all three coupled rings";
-    this.renderRingPuzzle(status, rings, alignedRingCount);
+    this.renderLesson({
+      status,
+      value,
+      hasAdjusted,
+      targetValue,
+      isBalanced: alignmentState !== "fault",
+      isSolved,
+      motorAVoltage,
+      motorBVoltage,
+      message,
+    });
+    this.elements.lessonGuide.hidden = ringPuzzleEnabled;
+    this.elements.ringPuzzle.hidden = !ringPuzzleEnabled;
+    if (ringPuzzleEnabled) {
+      this.renderRingPuzzle(status, rings, alignedRingCount);
+    }
     this.syncMotionLoop(state);
+  }
+
+  renderLesson({ status, value, hasAdjusted, targetValue, isBalanced, isSolved, motorAVoltage, motorBVoltage, message }) {
+    const completedSteps = isSolved ? 3 : !hasAdjusted ? 0 : isBalanced ? 2 : 1;
+    const currentStep = isSolved ? null : completedSteps;
+    this.elements.lessonStepLabel.textContent = isSolved
+      ? "Lesson complete"
+      : `Step ${currentStep + 1} of 3`;
+
+    this.elements.lessonSteps.forEach((step, index) => {
+      const stepState = index < completedSteps
+        ? "complete"
+        : index === currentStep
+          ? "current"
+          : "upcoming";
+      step.container.dataset.state = stepState;
+      step.status.textContent = stepState === "complete"
+        ? "Done"
+        : stepState === "current"
+          ? "Now"
+          : "Next";
+      if (stepState === "current") {
+        step.container.setAttribute("aria-current", "step");
+      } else {
+        step.container.removeAttribute("aria-current");
+      }
+    });
+
+    this.elements.lessonProgress.setAttribute("aria-valuenow", String(completedSteps));
+    this.elements.lessonProgressFill.style.width = `${(completedSteps / 3) * 100}%`;
+    this.elements.lessonProgressLabel.textContent = `${completedSteps} of 3 steps complete`;
+
+    if (isSolved) {
+      this.elements.lessonPrompt.textContent = message;
+    } else if (isBalanced) {
+      this.elements.lessonPrompt.textContent = `Exactly balanced: ${motorAVoltage.toFixed(2)} V + ${motorBVoltage.toFixed(2)} V = 24.00 V. Confirm the split to complete Level 1.`;
+    } else if (hasAdjusted) {
+      const direction = value < targetValue ? "Move the wiper right to send more voltage to Motor A." : "Move the wiper left to return voltage to Motor B.";
+      this.elements.lessonPrompt.textContent = `At ${value}%, Motor A has ${motorAVoltage.toFixed(2)} V and Motor B has ${motorBVoltage.toFixed(2)} V. ${direction}`;
+    } else {
+      this.elements.lessonPrompt.textContent = message;
+    }
   }
 
   renderMotor(elements, motor, motorId, isSolved) {

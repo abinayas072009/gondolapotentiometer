@@ -17,6 +17,26 @@ const ui = new GameUI(
     levelCount: document.querySelector(".level-count__total"),
     location: document.querySelector("#level-location"),
     levelObjective: document.querySelector("#level-objective"),
+    lessonGuide: document.querySelector("#lesson-guide"),
+    lessonStepLabel: document.querySelector("#lesson-step-label"),
+    lessonPrompt: document.querySelector("#lesson-prompt"),
+    lessonSteps: [
+      {
+        container: document.querySelector("#lesson-step-1"),
+        status: document.querySelector("#lesson-step-1-status"),
+      },
+      {
+        container: document.querySelector("#lesson-step-2"),
+        status: document.querySelector("#lesson-step-2-status"),
+      },
+      {
+        container: document.querySelector("#lesson-step-3"),
+        status: document.querySelector("#lesson-step-3-status"),
+      },
+    ],
+    lessonProgress: document.querySelector("#lesson-progress"),
+    lessonProgressFill: document.querySelector("#lesson-progress-fill"),
+    lessonProgressLabel: document.querySelector("#lesson-progress-label"),
     motorAStatus: document.querySelector("#motor-a-status"),
     motorAState: document.querySelector("#motor-a-state"),
     motorBStatus: document.querySelector("#motor-b-status"),

@@ -31,6 +31,7 @@ export class Game {
     this.value = puzzle.initialValue;
     this.status = "active";
     this.message = puzzle.clue;
+    this.hasAdjusted = false;
     this.motorEnabled = {
       A: false,
       B: false,
@@ -57,6 +58,14 @@ export class Game {
     }
 
     this.value = Math.min(MAX_VALUE, Math.max(MIN_VALUE, Math.round(value)));
+    this.hasAdjusted = true;
+    if (this.value === this.puzzle.targetValue) {
+      this.message = this.puzzle.targetMessage;
+    } else {
+      this.message = this.value < this.puzzle.targetValue
+        ? "Motor A is below its reference share. Move the wiper right; Motor B will give up the same amount of voltage."
+        : "Motor A is above its reference share. Move the wiper left; the voltage will return to Motor B.";
+    }
     return this.getState();
   }
 
@@ -88,12 +97,17 @@ export class Game {
 
     const difference = Math.abs(this.value - this.puzzle.targetValue);
     if (difference <= this.puzzle.tolerance) {
-      this.status = "rings";
-      this.message = "The 60 / 40 split holds. The coupled gears unlock. Start a motor and align all three target rings.";
+      this.status = this.puzzle.ringPuzzleEnabled ? "rings" : "solved";
+      if (this.status === "rings") {
+        this.message = "The 60 / 40 split holds. The coupled gears unlock. Start a motor and align all three target rings.";
+      } else {
+        this.motorEnabled.A = false;
+        this.motorEnabled.B = false;
+        this.message = this.puzzle.successMessage;
+      }
     } else {
-      this.message = this.value < this.puzzle.targetValue
-        ? "Motor A is underfed and Motor B is pulling harder. The cable shudders under the uneven split."
-        : "Motor A is drawing too much voltage. Motor B's return channel is fading.";
+      const { motorAVoltage, motorBVoltage } = calculateMotorVoltageSplit(this.value, this.puzzle.busVoltage);
+      this.message = `Not balanced yet: Motor A has ${motorAVoltage.toFixed(2)} V and Motor B has ${motorBVoltage.toFixed(2)} V. Adjust toward 60%, then test again.`;
     }
 
     return this.getState();
@@ -140,6 +154,9 @@ export class Game {
       value: this.value,
       status: this.status,
       message: this.message,
+      hasAdjusted: this.hasAdjusted,
+      ringPuzzleEnabled: this.puzzle.ringPuzzleEnabled,
+      targetValue: this.puzzle.targetValue,
       ...voltageSplit,
       motorBusVoltage: this.puzzle.busVoltage,
       wiperVoltage: this.puzzle.sensorReferenceVoltage * motorAShare,
